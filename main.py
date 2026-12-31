@@ -68,3 +68,36 @@ def auth(action:str,d:dict,res:Response,req:Request,c=Depends(connection)):
     return Store(c,company).profile()
 @app.get("/api/me")
 def me(s=S):return s.profile()
+from clean import *
+from fastapi import UploadFile,Form
+def catalog(s):
+    modules=s.profile()["modules"]
+    return {d:v["entities"] for d,v in domains.items() if d in modules or d not in ["commerce","crm","supply"]}
+@app.get("/api/catalog")
+def choices(s=S):return catalog(s)
+def summary(r):
+    return {k:v for k,v in r.items() if k in ["id","created","name","domain","entity","score","status","count","found","fixed","mode","estimate","error"]}
+@app.get("/api/runs")
+def runs(s=S):return list(map(summary,s.all("run")))
+@app.get("/api/run/{id}")
+def detail(id:str,s=S):
+    r=s.get("run",id)
+    return dict(r,rows=r["rows"][:10])
+@app.post("/api/upload")
+def upload(file:UploadFile,domain:str=Form(),entity:str=Form(),mode:str=Form("Rules only"),s=S):
+    profile=s.profile(True)
+    require(entity in catalog(s).get(domain,{}))
+    raw=file.file.read(10000001)
+    try:rows=parse(file.filename,raw)
+    except Exception:raise HTTPException(400,"Use a nonempty CSV or Excel file under 10 MB with up to 100 columns")
+    require(len(rows)+sum(r["count"] for r in s.all("run"))<=limits[profile["plan"]],"Plan record limit exceeded")
+    fields=domains[domain]["entities"][entity]
+    profile_data=stats(rows)
+    score=round(100*(1-sum(x["missing"] for x in profile_data.values())/(len(rows)*len(profile_data))),1)
+    source=s.save("source",dict(raw=base64.b64encode(raw).decode(),name=file.filename))
+    r=dict(name=file.filename,domain=domain,entity=entity,fields=fields,source=source,mode=mode,rows=rows,count=len(rows),stats=profile_data,score=score,status="Mapping",mapping=mapping(rows[0],fields,domains[domain]),estimate=0 if mode=="Rules only" else (12 if mode=="High Accuracy" else 8))
+    return dict(id=s.save("run",r))
+@app.get("/api/original/{id}")
+def original(id:str,s=S):
+    src=s.get("source",s.get("run",id)["source"])
+    return Response(base64.b64decode(src["raw"]),media_type="application/octet-stream")

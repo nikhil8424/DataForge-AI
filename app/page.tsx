@@ -1,4 +1,5 @@
 "use client"
+import Workspace from "./workspace"
 import {useState,useEffect} from "react"
 async function api(path:string,data?:any){
  const upload=data instanceof FormData
@@ -12,7 +13,7 @@ export default function Home(){
  const [user,set]=useState<any>(),[signup,toggle]=useState(true),[error,err]=useState(""),[busy,wait]=useState(false)
  useEffect(()=>{api('me').then(set).catch(()=>set(null))},[])
  if(user===undefined)return <p>Loading workspace…</p>
- if(user)return <main>{user.name}<button onClick={()=>api("auth/logout",{}).then(()=>set(null))}>Sign out</button></main>
+ if(user)return <Workspace user={user} api={api} logout={()=>api("auth/logout",{}).then(()=>set(null))}/>
  return <main className="min-h-screen grid place-items-center"><form className="bg-white shadow-xl p-10 rounded-2xl w-[min(440px,95vw)]" onSubmit={async e=>{e.preventDefault();let f=new FormData(e.currentTarget);wait(true);try{set(await api("auth/"+(signup?"signup":"login"),{...Object.fromEntries(f),modules:f.getAll("modules")}))}catch(e:any){err(e.message)}finally{wait(false)}}}>
  <b className="text-indigo-600">◈ OmniData AI</b><h1>{signup?"Create your workspace":"Welcome back"}</h1>
  {signup&&<input name="name" required placeholder="Company name"/>}<input required type="email" name="email" placeholder="Work email"/><input type="password" required minLength={8} name="password" placeholder="Password · 8+ characters"/>

@@ -1,0 +1,40 @@
+"use client"
+import {useState,useEffect} from "react"
+import {LayoutDashboard,Database,CloudUpload,FileCode2,Activity,Layers,LogOut,History,ChevronRight,Boxes} from "lucide-react"
+import {ResponsiveContainer,AreaChart,Area,Tooltip,XAxis,YAxis} from "recharts"
+import {Button} from "./button"
+const title=(x:string)=>x.replaceAll("_"," ").replace(/^./,a=>a.toUpperCase())
+const label=(x:string)=>({commerce:"E-commerce",crm:"CRM",supply:"Supply chain"} as any)[x]||title(x)
+export function Table({rows,action}:{rows:any[],action?:(r:any,i:number)=>any}){
+ if(!rows.length)return <p className="empty">No records yet</p>
+ return <div className="scroll"><table><thead><tr>{Object.keys(rows[0]).map(k=><th key={k}>{title(k)}</th>)}{action&&<th>Actions</th>}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{Object.keys(rows[0]).map(k=><td key={k}>{String(r[k]??"—")}</td>)}{action&&<td>{action(r,i)}</td>}</tr>)}</tbody></table></div>
+}
+export default function Workspace({user,api,logout}:any){
+ const [page,nav]=useState("Overview"),[runs,setRuns]=useState<any[]>([]),[catalog,cat]=useState<any>({}),[domain,dom]=useState(user.modules[0]),[run,setRun]=useState<any>(),[busy,wait]=useState(false),[error,err]=useState(""),[file,key]=useState(""),[mode,setMode]=useState("Rules only")
+ const load=async()=>{cat(await api("catalog"));setRuns(await api("runs"))}
+ async function task(fn:()=>Promise<any>){wait(true);err("");try{await fn()}catch(e:any){err(e.message)}finally{wait(false)}}
+ useEffect(()=>{task(load)},[])
+ async function open(id:string){setRun(await api("run/"+id));nav("Review")}
+ const go=(p:string)=>{err("");nav(p)}
+ const total=(k:string)=>runs.reduce((a,r)=>a+(r[k]||0),0)
+ const links=[["Overview",LayoutDashboard],["Import data",CloudUpload],["Runs",History],["Script Studio",FileCode2],["AI monitor",Activity],["Plans",Layers],...user.modules.map((x:string)=>[x,Boxes])]
+ const list=<section><h2>Recent runs</h2><Table rows={runs.map(r=>({file:r.name,module:label(r.domain),records:r.count,quality:r.score+"%",status:r.status}))} action={(_,i)=><Button onClick={()=>task(()=>open(runs[i].id))}>Open <ChevronRight size={14}/></Button>}/></section>
+ return <div className="shell"><aside><strong><Database/> OmniData AI</strong><small>WORKSPACE</small>{links.map(([p,Icon])=><button key={p} className={page===p?"active":""} onClick={()=>go(p)}><Icon size={17}/>{label(p)}</button>)}<button onClick={logout}><LogOut size={16}/> Sign out</button></aside>
+ <article><header><div><small>{user.name} / Workspace</small><h1>{label(page)}</h1></div><Button onClick={()=>go("Import data")}><CloudUpload size={17}/> Import data</Button></header>
+ {error&&<p className="error" role="alert">{error}</p>}{busy&&<progress/>}
+ <fieldset disabled={busy}>
+ {page==="Overview"&&<><div className="cards">{Object.entries({"Records imported":total("count"),"Latest quality":runs.length?runs[0].score+"%":"—","Issues found":total("found"),"Fixes applied":total("fixed")}).map(([k,v])=><section key={k}>{k}<h1>{v}</h1></section>)}</div>
+ <section><h2>Data quality by run</h2>{runs.length?<ResponsiveContainer width="100%" height={210}><AreaChart data={runs.slice(0,20).reverse()}><XAxis dataKey="name"/><YAxis domain={[0,100]}/><Tooltip/><Area dataKey="score" stroke="#4959dc" fill="#e6eaff" dot/></AreaChart></ResponsiveContainer>:<div className="empty"><Database className="mx-auto mb-3"/> Import a file to see your first quality score.</div>}</section>{list}</>}
+ {page==="Runs"&&list}
+ {page==="Import data"&&<section><h2>New dataset</h2><form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);task(async()=>{const r=await api("upload",data);await load();await open(r.id)})}}>
+ Domain<select name="domain" value={domain} onChange={e=>dom(e.target.value)}>{Object.keys(catalog).map(d=><option value={d} key={d}>{label(d)}</option>)}</select>
+ Dataset<select name="entity">{Object.keys(catalog[domain]||{}).map(k=><option key={k} value={k}>{title(k)}</option>)}</select>
+ Mode<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}>{["Rules only","Fast","Balanced","High Accuracy"].map(x=><option key={x}>{x}</option>)}</select>
+ <p>Estimated initial AI calls · {mode==="Rules only"?0:mode==="High Accuracy"?12:8}. Batch sizes, retries and cache hits can change usage.</p>
+ <input type="file" required name="file" accept=".csv,.xlsx,.xls" onChange={e=>key(e.target.value)}/><Button disabled={!file}>Upload and profile</Button></form></section>}
+ {page==="Review"&&run&&<><section><h2>{run.name} · {run.score}% quality</h2><p>{run.count} rows · {run.status} · {run.mode} · <a download={run.name} href={"/api/original/"+run.id}>Original file</a></p><Table rows={run.rows}/></section>
+ {run.status==="Mapping"&&<section><h2>Confirm columns</h2><p>Initial quality measures completeness. Match each source column or skip it.</p>{Object.entries(run.mapping).map(([k,m]:any)=><div className="line" key={k}><b>{k}</b><span>{run.stats[k].missing} missing · {run.stats[k].unique} unique</span><span>{Math.round(m.confidence*100)}%</span><select value={m.value} onChange={e=>setRun({...run,mapping:{...run.mapping,[k]:{...m,value:e.target.value}}})}><option value="">Skip</option>{run.fields.map((x:string)=><option key={x}>{x}</option>)}</select></div>)}</section>}
+ {/* REVIEW */}</>}
+ {/* EXTRA */}
+ </fieldset></article></div>
+}
