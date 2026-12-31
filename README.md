@@ -1,6 +1,18 @@
 # DataForge-AI
 
-A local Windows demo of Automated Data Cleaning and Quality Remediation. Start Docker Desktop. Use PowerShell from this repository.
+Automated Data Cleaning and Quality Remediation.
+
+**Live site:** https://dataforge-ai-silk.vercel.app (use sample data only)
+
+## Hosted version
+
+The live site runs on Vercel: the Next.js website and the FastAPI backend are two services in one project (`vercel.json`), with a free Neon PostgreSQL database in Singapore. Each push to `main` deploys again. Settings such as `DATABASE_URL` and `GEMINI_API_KEY` live in the Vercel project, never in this repository. After adding a migration, run `vercel env run -e production -- .\.venv\Scripts\python.exe -m alembic upgrade head`.
+
+Differences from the local version: uploads are limited to 4 MB, Python scripts are off because they need Docker (SQL works), and accounts and data are separate from your computer.
+
+## Run it on your computer
+
+Windows with Docker Desktop. Start Docker Desktop. Use PowerShell from this repository.
 
 ## First setup
 
@@ -50,7 +62,7 @@ See [the five-minute demo](DEMO.md) and [architecture](ARCHITECTURE.md).
 
 ## Scope and limitations
 
-- Local college demonstration. One owner plus invited members per company, local HTTP cookies, no emails and so no password reset. Invite links work once, for 7 days, on this computer only. Prices are planned amounts and no payment is taken. Do not expose these servers publicly.
+- Local college demonstration. One owner plus invited members per company, local HTTP cookies, no emails and so no password reset. Invite links work once, for 7 days. Prices are planned amounts and no payment is taken. Do not expose the local servers publicly.
 - Source files are preserved in PostgreSQL. Completeness measures populated cells before validation. After mapping, quality measures cells without findings. Apply imports the entire mapped dataset including unchanged unresolved cells. Review before using the records. CSV exports prefix potentially active spreadsheet formulas with an apostrophe.
 - File limits are 10 MB and 100 columns. Excel uses the first sheet. Data is processed in memory. Plan limits count uploaded source rows plus manual additions. Large jobs have not been load-tested. Rollback removes an import unless its records were subsequently edited.
 - Duplicate suggestions use local email, name, phone and city evidence. Unit handling supports grams, kilograms, quintals and tonnes. Pieces retain their unit. Numeric sign policy, optional fields and identifier rules live in each domain config. Domain screens use shared record forms. Templates provide a cleaning and export flow only. New domains are discovered from domains/<name>/config.json and matching sample CSV files after restart.
