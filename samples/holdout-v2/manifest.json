@@ -1,0 +1,13 @@
+{
+  "seed": 12560104842384840004,
+  "files": {
+    "customers.csv": "77a4c05c5351ffc49c4b0572463b0fef07a81c193f0b9b14f00eb65f9336260a",
+    "customers.json": "f8616e0ce153558e41295eab1935a0ac20cf189b17cef246315f6c3ad8deec78",
+    "orders.csv": "cea34a23426fcc8ad639c8a1cae0ac0738350abc4c219c085fb55a9481278096",
+    "orders.json": "98ced6c13bb157e280266ac1fc17f3b930a6458e9f7df8519187c729997b9157",
+    "prices.csv": "ce5b41d01051a138e8c7c676e9a74e53ea100b5b6b022096396325f856e686df",
+    "prices.json": "dca52dc2689e468b3bd8b0625b3aa8d9262a8acee6557021ef5b5b195d344ea3",
+    "products.csv": "bef64d2ddb3a9acacc86e961cd313d1f1170099fe968d025fa676ac82a636663",
+    "products.json": "0d3f5a03e9d2339eff099a8110dee0199a659aea778cf679742315ef04dc0ab3"
+  }
+}

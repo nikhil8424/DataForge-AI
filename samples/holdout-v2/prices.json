@@ -1,0 +1,431 @@
+{
+  "mapping": {
+    "Product ID": "sku",
+    "Vendor": "supplier",
+    "Currency": "currency",
+    "Unit Price": "price"
+  },
+  "domain": "commerce",
+  "issues": [
+    {
+      "row": 1,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Beacon Supply"
+    },
+    {
+      "row": 2,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "North Retail"
+    },
+    {
+      "row": 4,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 5,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "186"
+    },
+    {
+      "row": 7,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "7302"
+    },
+    {
+      "row": 8,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "126"
+    },
+    {
+      "row": 10,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 11,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "77321"
+    },
+    {
+      "row": 13,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "28"
+    },
+    {
+      "row": 14,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "44536"
+    },
+    {
+      "row": 16,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Acorn Wholesale"
+    },
+    {
+      "row": 17,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "3315"
+    },
+    {
+      "row": 19,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "28187"
+    },
+    {
+      "row": 20,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 22,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 23,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "39"
+    },
+    {
+      "row": 25,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 26,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "39578"
+    },
+    {
+      "row": 28,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 29,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "22589"
+    },
+    {
+      "row": 31,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "54134"
+    },
+    {
+      "row": 32,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 34,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "32766"
+    },
+    {
+      "row": 35,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "217"
+    },
+    {
+      "row": 37,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "4428"
+    },
+    {
+      "row": 38,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "81"
+    },
+    {
+      "row": 40,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 41,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 43,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "130"
+    },
+    {
+      "row": 44,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "33993"
+    },
+    {
+      "row": 46,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 47,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Oak Stores"
+    },
+    {
+      "row": 49,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 50,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 52,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 53,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Oak Stores"
+    },
+    {
+      "row": 55,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 56,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "67907"
+    },
+    {
+      "row": 58,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 59,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "48237"
+    },
+    {
+      "row": 61,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "41056"
+    },
+    {
+      "row": 62,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 64,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "72866"
+    },
+    {
+      "row": 65,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "175"
+    },
+    {
+      "row": 67,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "5739"
+    },
+    {
+      "row": 68,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "114"
+    },
+    {
+      "row": 70,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "110"
+    },
+    {
+      "row": 71,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 73,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 74,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "North Retail"
+    },
+    {
+      "row": 76,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 77,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "6462"
+    },
+    {
+      "row": 79,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 80,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 82,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "5758"
+    },
+    {
+      "row": 83,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "80"
+    },
+    {
+      "row": 85,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Beacon Supply"
+    },
+    {
+      "row": 86,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "North Retail"
+    },
+    {
+      "row": 88,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "77"
+    },
+    {
+      "row": 89,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    }
+  ]
+}

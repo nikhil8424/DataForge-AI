@@ -1,0 +1,91 @@
+PO Number,Vendor,Qty,Order Date,Status,Warehouse
+ORD-0,River Trading,158,2025-01-01,Received,Kochi
+ORD-1,Beacon Supply,1.08 quintals,2025-01-02,Received,Kochi
+ORD-2,North Retail,158,03/01/2025,Dispatched,Nagpur
+ORD-3,Delta Industries,131,2025-01-04,Received,Jaipur
+ORD-4,Acorn Wholesale,200000 g,2025-01-05,Open,Jaipur
+ORD-5,Oak Stores,124,31/02/2025,Open,Pune
+ORD-6,River Trading,27,2025-01-07,Dispatched,Jaipur
+ORD-7,Beacon Supply,78,08/01/2025,Received,Surathkal
+ORD-8,North Retail,90,31/02/2025,Dispatched,Surat
+ORD-9,Delta Industries,22,2025-01-10,Received,Nagpur
+ORD-9,Acorn Wholesale,128,2025-01-11,Dispatched,Pune
+ORD-11,Oak Stores,1.62 quintals,2025-01-12,Received,Nagaur
+ORD-12,River Trading,56,2025-01-13,Open,Jaipur
+ORD-13,Beacon Supply,35,2025-01-14,-,Bengaluru
+ORD-14,North Retail,172,15/01/2025,Open,Patna
+ORD-15,Delta Industries,76,2025-01-16,Open,Jaipur
+ORD-16,Acorn Wholesale ,33,2025-01-17,Received,Patna
+ORD-17,Oak Stores,1.53 quintals,2025-01-18,Received,Patna
+ORD-18,River Trading,40,2025-01-19,Received,Lucknow
+ORD-19,Beacon Supply ,132,2025-01-20,Open,Lucknow
+ORD-20,North Retail,85000 g,2025-01-21,Received,Surathkal
+ORD-21,Delta Industries,187,2025-01-22,Dispatched,Patna
+ORD-22,Acorn Wholesale,101,2025-01-23,-,Patan
+ORD-23,Oak Stores ,81,2025-01-24,Dispatched,Nagpur
+ORD-24,River Trading,124,2025-01-25,Dispatched,Kochi
+ORD-25,Beacon Supply,169000 g,2025-01-26,Open,Nagaur
+ORD-26,North Retail,186,27/01/2025,Received,Patan
+ORD-27,Delta Industries,73,2025-01-28,Received,Kota
+ORD-27,Acorn Wholesale,20,2025-01-29,Open,Patna
+ORD-29,Oak Stores,62,30/01/2025,Received,Patan
+ORD-30,River Trading,43,2025-01-31,Open,Patan
+ORD-31,Beacon Supply,91000 g,2025-02-01,Received,Kota
+ORD-32,North Retail,67,02/02/2025,Received,Lucknow
+ORD-33,Delta Industries,195,2025-02-03,Received,Surat
+ORD-34,Acorn Wholesale,56,31/02/2025,Dispatched,Kochi
+ORD-35,Oak Stores ,78,2025-02-05,Dispatched,Kochi
+ORD-36,River Trading,158,2025-02-06,Open,Pune
+ORD-37,Beacon Supply,145,07/02/2025,Received,Kochi
+ORD-38,North Retail,128,31/02/2025,Open,Pune
+ORD-39,Delta Industries,180,2025-02-09,Dispatched,Kota
+ORD-40,Acorn Wholesale ,179,2025-02-10,Received,Kota
+ORD-41,Oak Stores ,38,2025-02-11,Received,Jaipur
+ORD-42,River Trading,105,2025-02-12,Received,Patna
+ORD-43,Beacon Supply,193,2025-02-13,-,Nagpur
+ORD-43,North Retail,163,2025-02-14,Dispatched,Patna
+ORD-45,Delta Industries,164,2025-02-15,Open,Surathkal
+ORD-46,Acorn Wholesale,90000 g,2025-02-16,Received,Nagaur
+ORD-47,Oak Stores,189,31/02/2025,Dispatched,Patan
+ORD-48,River Trading,60,2025-02-18,Open,Surat
+ORD-49,Beacon Supply,150,31/02/2025,Open,Surat
+ORD-50,North Retail,51,2025-02-20,-,Jaipur
+ORD-51,Delta Industries,90,2025-02-21,Dispatched,Patan
+ORD-52,Acorn Wholesale,53,2025-02-22,-,Bengaluru
+ORD-53,Oak Stores,120,2025-02-23,-,Kota
+ORD-54,River Trading,129,2025-02-24,Received,Jaipur
+ORD-55,Beacon Supply,112,25/02/2025,Open,Pune
+ORD-56,North Retail,156,26/02/2025,Open,Jaipur
+ORD-57,Delta Industries,76,2025-02-27,Open,Surathkal
+ORD-58,Acorn Wholesale ,69,2025-02-28,Received,Patan
+ORD-59,Oak Stores,189,31/02/2025,Dispatched,Kochi
+ORD-60,River Trading,54,2025-03-02,Received,Kota
+ORD-61,Beacon Supply,31,31/02/2025,Dispatched,Patan
+ORD-62,North Retail,58000 g,2025-03-04,Open,Surat
+ORD-63,Delta Industries,118,2025-03-05,Received,Bengaluru
+ORD-64,Acorn Wholesale,178,06/03/2025,Received,Jaipur
+ORD-65,Oak Stores,84,07/03/2025,Open,Patan
+ORD-66,River Trading,52,2025-03-08,Dispatched,Surat
+ORD-66,Beacon Supply,96,2025-03-09,Received,Bengaluru
+ORD-68,North Retail,0.33 quintals,2025-03-10,Dispatched,Kota
+ORD-69,Delta Industries,173,2025-03-11,Dispatched,Kota
+ORD-70,Acorn Wholesale ,119,2025-03-12,Open,Lucknow
+ORD-71,Oak Stores,194,13/03/2025,Received,Patan
+ORD-72,River Trading,139,2025-03-14,Open,Kochi
+ORD-73,Beacon Supply,159000 g,2025-03-15,Dispatched,Pune
+ORD-73,North Retail,48,2025-03-16,Open,Surathkal
+ORD-75,Delta Industries,88,2025-03-17,Dispatched,Nagpur
+ORD-76,Acorn Wholesale,169,2025-03-18,-,Surathkal
+ORD-77,Oak Stores,66,19/03/2025,Received,Lucknow
+ORD-78,River Trading,58,2025-03-20,Open,Pune
+ORD-79,Beacon Supply,179,21/03/2025,Dispatched,Patan
+ORD-80,North Retail,113,22/03/2025,Received,Nagpur
+ORD-81,Delta Industries,141,2025-03-23,Dispatched,Lucknow
+ORD-82,Acorn Wholesale,105,31/02/2025,Open,Kota
+ORD-83,Oak Stores,168,31/02/2025,Dispatched,Surathkal
+ORD-84,River Trading,72,2025-03-26,Received,Lucknow
+ORD-85,Beacon Supply,68,27/03/2025,Open,Surat
+ORD-86,North Retail,172,31/02/2025,Dispatched,Nagaur
+ORD-87,Delta Industries,138,2025-03-29,Open,Pune
+ORD-88,Acorn Wholesale,84,2025-03-30,-,Pune
+ORD-88,Oak Stores,118,2025-03-31,Open,Pune

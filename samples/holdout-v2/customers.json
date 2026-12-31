@@ -1,0 +1,431 @@
+{
+  "mapping": {
+    "Full Name": "name",
+    "Email": "email",
+    "Town": "city",
+    "Phone Number": "phone"
+  },
+  "domain": "crm",
+  "issues": [
+    {
+      "row": 1,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Kiran Roy"
+    },
+    {
+      "row": 2,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 4,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 5,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Pooja Roy"
+    },
+    {
+      "row": 7,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 8,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 10,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 11,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact11@example.org"
+    },
+    {
+      "row": 13,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 14,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact14@example.org"
+    },
+    {
+      "row": 16,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 17,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 19,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Kiran Patel"
+    },
+    {
+      "row": 20,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact20@example.org"
+    },
+    {
+      "row": 22,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 23,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 25,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 26,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact26@example.org"
+    },
+    {
+      "row": 28,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Aditya Patel"
+    },
+    {
+      "row": 29,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Aditya Patel"
+    },
+    {
+      "row": 31,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 32,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 34,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Devi Patel"
+    },
+    {
+      "row": 35,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Devi Patel"
+    },
+    {
+      "row": 37,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 38,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact38@example.org"
+    },
+    {
+      "row": 40,
+      "field": "city",
+      "fixable": true,
+      "kind": "city capitalization",
+      "target": "Surathkal"
+    },
+    {
+      "row": 41,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 43,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 44,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 46,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact46@example.org"
+    },
+    {
+      "row": 47,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 49,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 50,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 52,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 53,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 55,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 56,
+      "field": "city",
+      "fixable": true,
+      "kind": "city capitalization",
+      "target": "Pune"
+    },
+    {
+      "row": 58,
+      "field": "city",
+      "fixable": true,
+      "kind": "city capitalization",
+      "target": "Patna"
+    },
+    {
+      "row": 59,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Pooja Kapoor"
+    },
+    {
+      "row": 61,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 62,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 64,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 65,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 67,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact67@example.org"
+    },
+    {
+      "row": 68,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 70,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Devi Kapoor"
+    },
+    {
+      "row": 71,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact71@example.org"
+    },
+    {
+      "row": 73,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Kiran Seth"
+    },
+    {
+      "row": 74,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 76,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 77,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Pooja Seth"
+    },
+    {
+      "row": 79,
+      "field": "email",
+      "fixable": false,
+      "kind": "unknown email",
+      "target": null
+    },
+    {
+      "row": 80,
+      "field": "email",
+      "fixable": false,
+      "kind": "ambiguous email",
+      "target": null
+    },
+    {
+      "row": 82,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 83,
+      "field": "city",
+      "fixable": false,
+      "kind": "missing city",
+      "target": null
+    },
+    {
+      "row": 85,
+      "field": "name",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Priya Seth"
+    },
+    {
+      "row": 86,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    },
+    {
+      "row": 88,
+      "field": "email",
+      "fixable": true,
+      "kind": "domain case",
+      "target": "contact88@example.org"
+    },
+    {
+      "row": 89,
+      "field": "phone",
+      "fixable": false,
+      "kind": "short phone",
+      "target": null
+    }
+  ]
+}

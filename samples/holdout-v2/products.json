@@ -1,0 +1,431 @@
+{
+  "mapping": {
+    "SKU": "sku",
+    "Item Name": "product",
+    "Type": "category",
+    "Cost": "price"
+  },
+  "domain": "commerce",
+  "issues": [
+    {
+      "row": 1,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "38723"
+    },
+    {
+      "row": 2,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Audio"
+    },
+    {
+      "row": 4,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 5,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "236"
+    },
+    {
+      "row": 7,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Audio"
+    },
+    {
+      "row": 8,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "32"
+    },
+    {
+      "row": 10,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Pantry"
+    },
+    {
+      "row": 11,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "42060"
+    },
+    {
+      "row": 13,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "118"
+    },
+    {
+      "row": 14,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 16,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 17,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 19,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Mobile"
+    },
+    {
+      "row": 20,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "118"
+    },
+    {
+      "row": 22,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Audio"
+    },
+    {
+      "row": 23,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "76"
+    },
+    {
+      "row": 25,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 26,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "47866"
+    },
+    {
+      "row": 28,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "35"
+    },
+    {
+      "row": 29,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 31,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "62607"
+    },
+    {
+      "row": 32,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "6179"
+    },
+    {
+      "row": 34,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "21363"
+    },
+    {
+      "row": 35,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "171"
+    },
+    {
+      "row": 37,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 38,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 40,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Pantry"
+    },
+    {
+      "row": 41,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 43,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "72"
+    },
+    {
+      "row": 44,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "64705"
+    },
+    {
+      "row": 46,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "78206"
+    },
+    {
+      "row": 47,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "1541"
+    },
+    {
+      "row": 49,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "50356"
+    },
+    {
+      "row": 50,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 52,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 53,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 55,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "118"
+    },
+    {
+      "row": 56,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 58,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Stationery"
+    },
+    {
+      "row": 59,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 61,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 62,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Audio"
+    },
+    {
+      "row": 64,
+      "field": "price",
+      "fixable": false,
+      "kind": "invalid price",
+      "target": null
+    },
+    {
+      "row": 65,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 67,
+      "field": "price",
+      "fixable": false,
+      "kind": "missing price",
+      "target": null
+    },
+    {
+      "row": 68,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "111"
+    },
+    {
+      "row": 70,
+      "field": "price",
+      "fixable": false,
+      "kind": "extra zero",
+      "target": null
+    },
+    {
+      "row": 71,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Computers"
+    },
+    {
+      "row": 73,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "50"
+    },
+    {
+      "row": 74,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "73077"
+    },
+    {
+      "row": 76,
+      "field": "price",
+      "fixable": true,
+      "kind": "abbreviation",
+      "target": "50630"
+    },
+    {
+      "row": 77,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "6444"
+    },
+    {
+      "row": 79,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "34231"
+    },
+    {
+      "row": 80,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Pantry"
+    },
+    {
+      "row": 82,
+      "field": "category",
+      "fixable": true,
+      "kind": "category typo",
+      "target": "Audio"
+    },
+    {
+      "row": 83,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "40"
+    },
+    {
+      "row": 85,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "239"
+    },
+    {
+      "row": 86,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "74821"
+    },
+    {
+      "row": 88,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "74"
+    },
+    {
+      "row": 89,
+      "field": "price",
+      "fixable": true,
+      "kind": "currency",
+      "target": "39431"
+    }
+  ]
+}

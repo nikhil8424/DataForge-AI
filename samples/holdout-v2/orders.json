@@ -1,0 +1,433 @@
+{
+  "mapping": {
+    "PO Number": "order",
+    "Vendor": "supplier",
+    "Qty": "quantity",
+    "Order Date": "date",
+    "Status": "status",
+    "Warehouse": "warehouse"
+  },
+  "domain": "supply",
+  "issues": [
+    {
+      "row": 1,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "108"
+    },
+    {
+      "row": 2,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-01-03"
+    },
+    {
+      "row": 4,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "200"
+    },
+    {
+      "row": 5,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 7,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-01-08"
+    },
+    {
+      "row": 8,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 10,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    },
+    {
+      "row": 11,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "162"
+    },
+    {
+      "row": 13,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 14,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-01-15"
+    },
+    {
+      "row": 16,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Acorn Wholesale"
+    },
+    {
+      "row": 17,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "153"
+    },
+    {
+      "row": 19,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Beacon Supply"
+    },
+    {
+      "row": 20,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "85"
+    },
+    {
+      "row": 22,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 23,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Oak Stores"
+    },
+    {
+      "row": 25,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "169"
+    },
+    {
+      "row": 26,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-01-27"
+    },
+    {
+      "row": 28,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    },
+    {
+      "row": 29,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-01-30"
+    },
+    {
+      "row": 31,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "91"
+    },
+    {
+      "row": 32,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-02-02"
+    },
+    {
+      "row": 34,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 35,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Oak Stores"
+    },
+    {
+      "row": 37,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-02-07"
+    },
+    {
+      "row": 38,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 40,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Acorn Wholesale"
+    },
+    {
+      "row": 41,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Oak Stores"
+    },
+    {
+      "row": 43,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 44,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    },
+    {
+      "row": 46,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "90"
+    },
+    {
+      "row": 47,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 49,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 50,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 52,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 53,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 55,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-02-25"
+    },
+    {
+      "row": 56,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-02-26"
+    },
+    {
+      "row": 58,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Acorn Wholesale"
+    },
+    {
+      "row": 59,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 61,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 62,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "58"
+    },
+    {
+      "row": 64,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-06"
+    },
+    {
+      "row": 65,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-07"
+    },
+    {
+      "row": 67,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    },
+    {
+      "row": 68,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "33"
+    },
+    {
+      "row": 70,
+      "field": "supplier",
+      "fixable": true,
+      "kind": "spacing",
+      "target": "Acorn Wholesale"
+    },
+    {
+      "row": 71,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-13"
+    },
+    {
+      "row": 73,
+      "field": "quantity",
+      "fixable": true,
+      "kind": "mass",
+      "target": "159"
+    },
+    {
+      "row": 74,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    },
+    {
+      "row": 76,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 77,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-19"
+    },
+    {
+      "row": 79,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-21"
+    },
+    {
+      "row": 80,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-22"
+    },
+    {
+      "row": 82,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 83,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 85,
+      "field": "date",
+      "fixable": true,
+      "kind": "Indian date",
+      "target": "2025-03-27"
+    },
+    {
+      "row": 86,
+      "field": "date",
+      "fixable": false,
+      "kind": "impossible date",
+      "target": null
+    },
+    {
+      "row": 88,
+      "field": "status",
+      "fixable": false,
+      "kind": "missing status",
+      "target": null
+    },
+    {
+      "row": 89,
+      "field": "order",
+      "fixable": false,
+      "kind": "repeated identifier",
+      "target": null
+    }
+  ]
+}
