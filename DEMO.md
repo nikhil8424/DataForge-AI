@@ -1,19 +1,31 @@
-# Five-minute walkthrough
+# Five-minute OmniData AI demonstration
 
-**0:00–0:40** Create a company with all modules checked. Show the empty overview. Open Import data, choose E-commerce and Products, then upload samples/products.csv in Rules only mode.
+**0:00–0:40 • Establish the baseline**
 
-**0:40–1:20** Inspect the original and completeness score. Show the mapping of unit price to price. Confirm and analyze. Point out product abbreviations, missing categories, negative prices and INR notation. With verified free providers, optionally repeat in Balanced mode and select Suggest with AI before confirming.
+Open http://127.0.0.1:3000. Sign up with a fresh demo company and select all modules. Show the empty overview. Open Import data, E-commerce, Products. Select browser/check.csv. Choose Balanced if a free provider is available. Use Rules only for the offline demonstration.
 
-**1:20–2:15** Approve a conversion from INR 45k to 45000. Reject an unsupported correction or leave it pending. Show how high-confidence bulk approval excludes financial changes. For an interactive script preview use this SQL in Script Studio.
+**0:40–1:20 • Inspect schema and privacy**
+
+Show the original file download and the completeness measure. Explain how a filled cell can still be wrong. Ask for AI suggestions when enabled. Check that source fields correspond to SKU, product, price and category, then click Confirm and analyze. Explain that personal contact fields stay local and the duplicate agent receives similarities.
+
+**1:20–2:15 • Review corrections**
+
+Use the type and column filters to find prices. Show each old value and its suggested amount in rupees. Explain why an outlier can be valid even when the unit conversion is correct. Question the unusually large tea price before approving anything. Use a single approval only after checking the original. Reject a proposed change to demonstrate human control.
+
+**2:15–3:10 • Inspect code and previews**
+
+In Script Studio request "Trim surrounding whitespace and normalize product capitalization". Choose SQL and generate. Inspect the output and test on a copy. Repeat with Python if Docker is available. For an offline preview use this SQL.
 
 ```sql
 SELECT sku, product, price, lower(category) AS category FROM data
 ```
 
-Test on a copy. Inspect a script difference in the findings and approve one. Blank categories require manual review.
+Show the affected row count. Approve one script change on an untouched cell. Keep other proposals pending. Scripts and ordinary findings targeting the same cell must not both be approved.
 
-**2:15–3:05** Apply approved fixes. Download the CSV, open E-commerce and search Products for IN-000. Inspect details. Return to Runs and roll back before making manual record edits. The audit history retains the version.
+**3:10–4:05 • Trace changes**
 
-**3:05–4:00** Import samples/customers.csv into CRM Customers. Approve the email match to merge the duplicate. For Supply chain Orders use samples/orders.csv and review the conversion of 2 quintals to 200 kg. Open a template and download its sample.
+Apply the selected changes, download the quality report and CSV, and open E-commerce → products. Search by SKU. Return to Runs, open the run, confirm rollback and verify that imported products disappeared. Show the historical download. Avoid manually editing these products before rollback.
 
-**4:00–5:00** Show Plans and the demo limit change. Review AI monitor. With no keys the monitor should be empty. Explain the measured outcomes in accuracy.json, including unresolved issues and any skipped model runs.
+**4:05–5:00 • Evaluate the work**
+
+Use samples/customers.csv for the duplicate comparison and samples/orders.csv for quintal conversion. Open the monitor and identify actual usage or an empty state. Open accuracy.json for the held-out metrics. Explain why a model can identify an issue without knowing the correct value, and why exact fix accuracy includes abstentions. Do not claim an AI result when the comparison reports incomplete.

@@ -22,7 +22,7 @@ Edit local .env in a text editor. Keep DB_PASSWORD unchanged and never share or 
 .\.venv\Scripts\python.exe gateway.py
 ```
 
-The diagnostic lists available models and sends one small completion per configured provider. It is separate from the in-app usage dashboard. Fast defaults to the smaller Groq model. Balanced prefers the larger one for reviews. High Accuracy requires another provider for important decisions. See routing.json for limits and preferences. A paused run can resume after configuration or quota recovery. Successful batches are cached by company. The worker executes queued database jobs in the API process. If it stops mid-job, reopen the run and select Resume. Estimates are rough and exclude retries.
+The diagnostic lists available models and sends one small completion per configured provider. It is separate from the in-app usage dashboard. Fast defaults to the smaller Groq model. Balanced prefers the larger one for reviews. High Accuracy prefers another provider for important decisions. With only one provider it requests an independent second pass labeled same-provider review. See routing.json for limits and preferences. The free account limits are project-specific. Check [Google AI Studio](https://aistudio.google.com/rate-limit) before changing routing.json. Successful batches are cached by company. The worker executes queued database jobs in the API process. Startup recovers queued jobs from the last durable step. A short-term request limit waits automatically. A paused run can be resumed after the provider recovers. Estimates are rough and exclude retries.
 
 ## Verification and demonstration
 
@@ -32,19 +32,39 @@ The diagnostic lists available models and sends one small completion per configu
 .\.venv\Scripts\python.exe smoke.py
 .\.venv\Scripts\python.exe samples.py
 .\.venv\Scripts\python.exe accuracy.py
+.\node_modules\.bin\playwright.cmd test
 ```
 
-Verification runs offline tests with SQLite and fake provider responses, applies PostgreSQL migrations, checks the unauthenticated API and checks TypeScript. Smoke requires both servers and creates a disposable isolated company with a random login. Its imported records are rolled back. The account and audit trail remain in the local database. For the real comparison run `.\.venv\Scripts\python.exe accuracy.py --live` with at least two verified free providers. This consumes quota. The single-provider benchmark pins one provider. Multi-provider uses High Accuracy.
+Verification runs offline tests with SQLite and fake provider responses, applies PostgreSQL migrations, checks the unauthenticated API and checks TypeScript. Smoke requires both servers and creates a disposable isolated company with a random login. Its imported records are rolled back. The account and audit trail remain in the local database. For the real comparison run `.\.venv\Scripts\python.exe accuracy.py --final --live` with a confirmed free Gemini account. A configured second provider enables the additional comparison. This consumes quota. The single-provider benchmark pins one provider. Multi-provider uses High Accuracy.
 
-[View the benchmark output](accuracy.json). Mapping accuracy measures correct source-to-target assignments. Precision and recall compare unique flagged cells against the answer key. Fix accuracy counts exact proposed replacements over all seeded errors, including abstentions. The 50-row product fixture is a small deterministic regression sample. It does not establish real-world model performance. Negative prices and missing values deliberately require review.
+[View the benchmark output](accuracy.json). Mapping accuracy measures correct source-to-target assignments. Precision and recall compare unique flagged cells against the answer key. Fix accuracy counts exact proposed replacements over all seeded errors, including abstentions. The benchmark has disjoint development and final draws with 80 products, 80 customers and 80 orders each. Each file has its own keyed bad cells and a clean reference CSV. The final set is synthetic. The answer key is read after prediction. An exact replacement counts as correct only at the expected row and canonical field. A cell with two findings is counted once. Metrics are pooled across files. Running without --final writes development.json. Automated browser testing requires Chrome and a running app. It creates an isolated company and rolls back its import. It does not establish real-world model performance. Negative prices and missing values deliberately require review.
 
 See [the five-minute demo](DEMO.md) and [architecture](ARCHITECTURE.md).
 
 ## Scope and limitations
 
 - Local college demonstration. One owner per company, local HTTP cookies, no password reset or invitation system. Do not expose these servers publicly.
-- Source files are preserved in PostgreSQL. The first quality score measures nonblank cells. After mapping, quality measures cells without findings. Apply imports the entire mapped dataset including unchanged unresolved cells. Review before using the records. CSV exports prefix potentially active spreadsheet formulas with an apostrophe.
+- Source files are preserved in PostgreSQL. Completeness measures populated cells before validation. After mapping, quality measures cells without findings. Apply imports the entire mapped dataset including unchanged unresolved cells. Review before using the records. CSV exports prefix potentially active spreadsheet formulas with an apostrophe.
 - File limits are 10 MB and 100 columns. Excel uses the first sheet. Data is processed in memory. Plan limits count uploaded source rows plus manual additions. Large jobs have not been load-tested. Rollback removes an import unless its records were subsequently edited.
-- Duplicate suggestions use matching email and local name similarity. Unit handling covers kg and quintals. Domain screens use shared record forms. Templates provide a cleaning and export flow only. New domains are discovered from domains/<name>/config.json and matching sample CSV files after restart.
+- Duplicate suggestions use local email, name, phone and city evidence. Unit handling supports grams, kilograms, quintals and tonnes. Pieces retain their unit. Numeric sign policy, optional fields and identifier rules live in each domain config. Domain screens use shared record forms. Templates provide a cleaning and export flow only. New domains are discovered from domains/<name>/config.json and matching sample CSV files after restart.
 - The SQL preview permits a restricted SELECT from data and runs with external access disabled. Python preview needs the local Alpine image and a working Docker engine. Both expect the same row order, row count and fields. Scripts cannot fill blank values. Every script diff requires individual approval.
 - AI inputs are deliberately restricted. Unrecognized words can be masked, including in plain-language requests. AI quality, live quotas and billing status require independent verification with real keys. Do not use sensitive production data in this demo.
+
+
+## Review and reporting
+
+Use the review filters to inspect a column, type or decision. Pages show 25 issues. Approve group applies to eligible results across the filtered group. Financial changes, merges, anomaly checks and script edits stay individual. Download the JSON quality report from the run to inspect its history. Stock by warehouse is entered in kilograms. Received shipment totals are separate from on-hand stock. The inventory alert threshold is under 10 units. Dates use day-first parsing and ISO output.
+
+Data masking is heuristic. Named personal columns and unknown values are withheld. Free text, addresses and mislabeled columns can still contain ambiguous names. Do not send confidential production data. Script generation depends on provider access and sandbox availability. Account quotas, API versions and response quality may vary. To restrict a controlled final run across processes set OMNI_FINAL_CAP to 30 before launching both processes. Local ignored .live-token-* markers count attempted calls conservatively, including failed requests.
+
+## Replay the generated SQL without any AI calls
+
+The saved regression fixture is the original generated SELECT, including the omitted aliases. The sandbox restores an omitted expression alias only for a single matching source column at its original position. Use the browser controls to approve proposed changes. Script generation can also be enabled separately on a rules-only run.
+
+```powershell
+$env:OMNI_REPLAY_SQL = "1"
+.\node_modules\.bin\playwright.cmd test flow.spec.ts
+Remove-Item Env:OMNI_REPLAY_SQL
+```
+
+See [verification notes and limitations](VERIFICATION.md) for the measured results.

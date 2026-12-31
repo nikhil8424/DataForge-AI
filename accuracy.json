@@ -1,12 +1,128 @@
 {
+  "set": "final",
   "rules": {
     "mapping_accuracy": 1.0,
     "precision": 1.0,
-    "recall": 1.0,
-    "fix_accuracy": 0.3333333333333333,
-    "true_issues": 30,
-    "detected": 30
+    "recall": 0.8648648648648649,
+    "fix_accuracy": 0.46846846846846846,
+    "counts": {
+      "rows": 240,
+      "columns": 14,
+      "mapped": 14,
+      "errors": 111,
+      "flagged": 96,
+      "tp": 96,
+      "correct": 52
+    },
+    "datasets": {
+      "products": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.8611111111111112,
+        "fix_accuracy": 0.5555555555555556,
+        "counts": {
+          "rows": 80,
+          "columns": 4,
+          "mapped": 4,
+          "errors": 36,
+          "flagged": 31,
+          "tp": 31,
+          "correct": 20
+        }
+      },
+      "customers": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.9459459459459459,
+        "fix_accuracy": 0.35135135135135137,
+        "counts": {
+          "rows": 80,
+          "columns": 4,
+          "mapped": 4,
+          "errors": 37,
+          "flagged": 35,
+          "tp": 35,
+          "correct": 13
+        }
+      },
+      "orders": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.7894736842105263,
+        "fix_accuracy": 0.5,
+        "counts": {
+          "rows": 80,
+          "columns": 6,
+          "mapped": 6,
+          "errors": 38,
+          "flagged": 30,
+          "tp": 30,
+          "correct": 19
+        }
+      }
+    }
   },
-  "single": "Not run. Requires --live and configured free providers.",
-  "multiple": "Not run. Requires --live and configured free providers."
+  "gemini": {
+    "mapping_accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "fix_accuracy": 0.6036036036036037,
+    "counts": {
+      "rows": 240,
+      "columns": 14,
+      "mapped": 14,
+      "errors": 111,
+      "flagged": 111,
+      "tp": 111,
+      "correct": 67
+    },
+    "datasets": {
+      "products": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fix_accuracy": 0.6944444444444444,
+        "counts": {
+          "rows": 80,
+          "columns": 4,
+          "mapped": 4,
+          "errors": 36,
+          "flagged": 36,
+          "tp": 36,
+          "correct": 25
+        }
+      },
+      "customers": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fix_accuracy": 0.40540540540540543,
+        "counts": {
+          "rows": 80,
+          "columns": 4,
+          "mapped": 4,
+          "errors": 37,
+          "flagged": 37,
+          "tp": 37,
+          "correct": 15
+        }
+      },
+      "orders": {
+        "mapping_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fix_accuracy": 0.7105263157894737,
+        "counts": {
+          "rows": 80,
+          "columns": 6,
+          "mapped": 6,
+          "errors": 38,
+          "flagged": 38,
+          "tp": 38,
+          "correct": 27
+        }
+      }
+    }
+  },
+  "gemini_calls": 11
 }

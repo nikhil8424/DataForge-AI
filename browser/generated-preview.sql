@@ -1,0 +1,1 @@
+SELECT sku, lower(product), coalesce(cast(try_cast(regexp_extract(replace(price, ',', ''), '-?[0-9]+[.]?[0-9]*', 0) as double) * case when lower(price) like '%crore%' then 10000000 when lower(price) like '%lakh%' then 100000 when lower(price) like '%k%' then 1000 else 1 end as varchar), price), category FROM data

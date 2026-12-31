@@ -1,62 +1,95 @@
-"""Evaluate suggestions before human edits. Use --live only with confirmed free accounts."""
+"""Evaluate held-out cell-level errors. Truth is loaded only for evaluation."""
 
 import sys, json
-from main import Store, engine, uid
-from engine import domains, parse, mapping, mapped, detect, run_graph, Paused
+from collections import Counter
 from pathlib import Path
-from gateway import providers, ready
+from engine import domains, run_graph, stats, mapping, parse, mapped, detect
+from jobs import JobStore
+from db import uid
+from gateway import ready, providers, Paused
 
 
-def evaluate(s, mode):
-    cfg = domains["commerce"]
-    fields = cfg["entities"]["products"]
-    rows = parse("products.csv", Path("samples/products.csv").read_bytes())
-    truth = json.loads(Path("samples/key.json").read_text())
-    from clean import stats
-
-    r = dict(
-        rows=rows,
-        domain="commerce",
-        stats=stats(rows),
-        fields=fields,
-        mode=mode,
-        mapping=mapping(rows[0], fields, cfg),
-    )
-    if mode != "Rules only":
-        run_graph(s, r, "schema")
-    m = {k: v["value"] for k, v in r["mapping"].items()}
-    r["rows"] = mapped(rows, m, fields)
-    r["issues"] = detect(r["rows"], cfg)
-    if mode != "Rules only":
-        run_graph(s, r, "analyze")
-    found = {(x["row"], x["field"]): x["new"] for x in r["issues"]}
-    expected = {(i, k): v for i, k, v in truth["issues"]}
-    correct = len(found.keys() & expected.keys())
+def score(c):
     return dict(
-        mapping_accuracy=sum(m[h] == v for h, v in truth["mapping"].items()) / len(m),
-        precision=correct / max(1, len(found)),
-        recall=correct / len(expected),
-        fix_accuracy=sum(found.get(k) == v for k, v in expected.items())
-        / len(expected),
-        true_issues=len(expected),
-        detected=len(found),
+        mapping_accuracy=c["mapped"] / c["columns"],
+        precision=c["tp"] / max(1, c["flagged"]),
+        recall=c["tp"] / max(1, c["errors"]),
+        fix_accuracy=c["correct"] / max(1, c["errors"]),
+        counts=dict(c),
     )
+
+
+def evaluate(s, mode, split="development"):
+    base = Path("samples") / split
+    total = Counter()
+    results = {}
+    for entity, domain in [
+        ("products", "commerce"),
+        ("customers", "crm"),
+        ("orders", "supply"),
+    ]:
+        rows = parse(entity + ".csv", (base / (entity + ".csv")).read_bytes())
+        cfg = domains[domain]
+        fields = cfg["entities"][entity]
+        r = dict(
+            rows=rows,
+            domain=domain,
+            entity=entity,
+            mode=mode,
+            stats=stats(rows),
+            mapping=mapping(rows[0], fields, cfg),
+            fields=fields,
+        )
+        if s:
+            run_graph(s, r, "schema")
+        m = {k: x["value"] for k, x in r["mapping"].items()}
+        r.update(rows=mapped(rows, m, fields), completed=[])
+        r["issues"] = detect(r["rows"], cfg)
+        if s:
+            run_graph(s, r, "analyze")
+        truth = json.loads((base / (entity + ".json")).read_text())
+        expected = {(i, k): v for i, k, v in truth["issues"]}
+        found = {(x["row"], x["field"]): x["new"] for x in r["issues"]}
+        counts = Counter(
+            rows=len(rows),
+            columns=len(m),
+            mapped=sum(m[h] == v for h, v in truth["mapping"].items()),
+            errors=len(expected),
+            flagged=len(found),
+            tp=len(found.keys() & expected.keys()),
+            correct=sum(found.get(k) == v for k, v in expected.items()),
+        )
+        results[entity] = score(counts)
+        total.update(counts)
+    return dict(**score(total), datasets=results)
+
+
+class EvalStore(JobStore):
+    def progress(self, message):
+        print(message, flush=True)
 
 
 if __name__ == "__main__":
-    results = {"rules": evaluate(None, "Rules only")}
-    for label, n in [("single", 1), ("multiple", 2)]:
-        available = [p for p in providers if ready(p, "Balanced")]
-        if "--live" not in sys.argv or len(available) < n:
-            results[label] = "Not run. Requires --live and configured free providers."
-            continue
-        with engine.begin() as c:
-            s = Store(c, uid())
-            if n == 1:
-                s.provider = available[0]
+    split = "final" if "--final" in sys.argv else "development"
+    results = {"set": split, "rules": evaluate(None, "Rules only", split)}
+    output = Path("accuracy.json" if split == "final" else "development.json")
+    output.write_text(json.dumps(results, indent=2))
+    if "--live" in sys.argv:
+        for label in ["gemini", "multiple"]:
+            if label == "multiple" and sum(ready(p, "Balanced") for p in providers) < 2:
+                continue
+            s = EvalStore(uid(), uid())
+            if label == "gemini":
+                if not ready("gemini", "Balanced"):
+                    results[label] = "Unavailable"
+                    continue
+                s.provider = "gemini"
             try:
-                results[label] = evaluate(s, "Balanced" if n == 1 else "High Accuracy")
-            except Paused:
-                results[label] = "Incomplete. Quota or provider unavailable."
-    print(json.dumps(results, indent=2))
-    Path("accuracy.json").write_text(json.dumps(results, indent=2))
+                results[label] = evaluate(
+                    s, "Balanced" if label == "gemini" else "High Accuracy", split
+                )
+            except Exception as e:
+                results[label] = "Incomplete: " + type(e).__name__
+            results[label + "_calls"] = len(s.all("call"))
+    output.write_text(json.dumps(results, indent=2))
+    print(json.dumps(results))

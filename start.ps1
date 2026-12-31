@@ -9,7 +9,7 @@ if(!(Test-Path .next/BUILD_ID)){npm.cmd run build; if($LASTEXITCODE){throw "Buil
 $api=Start-Process -FilePath $py -ArgumentList "-m uvicorn main:app --host 127.0.0.1 --port 8000" -PassThru -WindowStyle Hidden -RedirectStandardError api.log -RedirectStandardOutput api-out.log
 $web=Start-Process -FilePath node.exe -ArgumentList "node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000" -PassThru -WindowStyle Hidden -RedirectStandardError web.log -RedirectStandardOutput web-out.log
 $ready=$false
-for($tryNumber=1; $tryNumber -le 60; $tryNumber++){
+for($tryNumber=1; $tryNumber -le 180; $tryNumber++){
     if($api.HasExited -or $web.HasExited){throw "Server exited. Check api.log and web.log."}
     try {
         $response=Invoke-WebRequest -UseBasicParsing -Uri http://127.0.0.1:8000/openapi.json -TimeoutSec 2

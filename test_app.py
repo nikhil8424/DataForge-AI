@@ -119,7 +119,22 @@ def test_modules():
         for k, fields in domains[d]["entities"].items():
             uri = "/api/records/" + d + "/" + k
             assert a.post(
-                uri, json={"values": {x: {"price":"100","amount":"200","phone":"9876543210","quantity":"2","stock":"4","email":"demo@example.org","date":"2026-01-01","capacity":"4"}.get(x,"sample") for x in fields}}
+                uri,
+                json={
+                    "values": {
+                        x: {
+                            "price": "100",
+                            "amount": "200",
+                            "phone": "9876543210",
+                            "quantity": "2",
+                            "stock": "4",
+                            "email": "demo@example.org",
+                            "date": "2026-01-01",
+                            "capacity": "4",
+                        }.get(x, "sample")
+                        for x in fields
+                    }
+                },
             ).is_success
             assert a.get(uri).json()
 
@@ -217,14 +232,30 @@ def test_excel():
 def test_score():
     from accuracy import evaluate
 
-    assert evaluate(None, "Rules only")["true_issues"] == 30
+    assert evaluate(None, "Rules only")["counts"]["rows"] == 240
+
 
 def test_reporting_and_many():
-    a=client()
-    k=a.post("/api/upload",files={"file":("many.csv",("sku,product,price,category\n"+"".join(f"Q{i},Book,INR 3k,Media\n" for i in range(1000))).encode())},data={"domain":"commerce","entity":"products"}).json()["id"]
-    url="/api/action/"+k+"/"
-    a.post(url+"confirm",json={"mapping":{x:x for x in ["sku","product","price","category"]}})
-    r=a.get("/api/run/"+k).json()
-    assert r["id"]==k and len(r["issues"])==1000
-    assert a.get("/api/report/"+k).json()["found"]==1000
-    assert client().get("/api/report/"+k).status_code==404
+    a = client()
+    k = a.post(
+        "/api/upload",
+        files={
+            "file": (
+                "many.csv",
+                (
+                    "sku,product,price,category\n"
+                    + "".join(f"Q{i},Book,INR 3k,Media\n" for i in range(1000))
+                ).encode(),
+            )
+        },
+        data={"domain": "commerce", "entity": "products"},
+    ).json()["id"]
+    url = "/api/action/" + k + "/"
+    a.post(
+        url + "confirm",
+        json={"mapping": {x: x for x in ["sku", "product", "price", "category"]}},
+    )
+    r = a.get("/api/run/" + k).json()
+    assert r["id"] == k and len(r["issues"]) == 1000
+    assert a.get("/api/report/" + k).json()["found"] == 1000
+    assert client().get("/api/report/" + k).status_code == 404

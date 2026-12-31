@@ -72,6 +72,7 @@ export default function Workspace({ user, api, logout }: any) {
     [error, err] = useState(""),
     [file, key] = useState(""),
     [mode, setMode] = useState("Rules only");
+  const [scriptAI,allowAI]=useState(false)
   const [metrics, setMetrics] = useState<any>();
   useEffect(() => {
     if (["Plans", "AI monitor"].includes(page))
@@ -96,6 +97,7 @@ export default function Workspace({ user, api, logout }: any) {
     task(load);
   }, []);
   async function open(id: string) {
+    if(run?.id!==id)allowAI(false)
     setRun(await api("run/" + id));
     nav("Review");
   }
@@ -430,7 +432,8 @@ export default function Workspace({ user, api, logout }: any) {
                       placeholder="Describe a cleaning change"
                       defaultValue={run.request}
                     />
-                    <textarea
+                    {run.mode==="Rules only"&&<label><input type="checkbox" name="script_ai" value="yes" checked={scriptAI} onChange={e=>allowAI(e.target.checked)}/> Enable AI for scripts only (2 calls plus a possible repair)</label>}
+                      <textarea
                       name="script"
                       defaultValue={run.script || "SELECT * FROM data"}
                       placeholder="SELECT from data or define clean(rows)"
@@ -442,7 +445,7 @@ export default function Workspace({ user, api, logout }: any) {
                     <div>
                       <Button
                         id="generate"
-                        disabled={run.mode === "Rules only"}
+                        disabled={run.mode === "Rules only"&&!scriptAI}
                       >
                         Generate with AI
                       </Button>

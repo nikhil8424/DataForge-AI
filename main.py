@@ -4,10 +4,14 @@ from fastapi.responses import JSONResponse
 from db import *
 
 from contextlib import asynccontextmanager
+
+
 @asynccontextmanager
 async def startup(app):
     recover()
     yield
+
+
 app = FastAPI(lifespan=startup)
 
 
@@ -194,14 +198,27 @@ def choices(s=S):
 
 def summary(r):
     from collections import Counter
-    issues=r.get("issues",[])
-    r=dict(r,analyzed="confirmed" in r,before=r.get("before",r["score"]),pending=sum(x["decision"]=="Pending" for x in issues) if r["status"]!="Applied" else r.get("remaining",0),types=dict(Counter(x.get("type",x["reason"].split(" · ")[0]) for x in issues)))
+
+    issues = r.get("issues", [])
+    r = dict(
+        r,
+        analyzed="confirmed" in r,
+        before=r.get("before", r["score"]),
+        pending=sum(x["decision"] == "Pending" for x in issues)
+        if r["status"] != "Applied"
+        else r.get("remaining", 0),
+        types=dict(Counter(x.get("type", x["reason"].split(" · ")[0]) for x in issues)),
+    )
     return {
         k: v
         for k, v in r.items()
         if k
         in [
-            "before","pending","types","analyzed","id",
+            "before",
+            "pending",
+            "types",
+            "analyzed",
+            "id",
             "created",
             "name",
             "domain",
@@ -249,7 +266,12 @@ def upload(
     try:
         rows = parse(file.filename, raw)
     except ValueError as e:
-        raise HTTPException(400,str(e) if str(e).startswith(("Cannot read","This looks")) else "Choose a CSV or Excel file with data, up to 100 columns and 10 MB.")
+        raise HTTPException(
+            400,
+            str(e)
+            if str(e).startswith(("Cannot read", "This looks"))
+            else "Choose a CSV or Excel file with data, up to 100 columns and 10 MB.",
+        )
     except Exception:
         raise HTTPException(
             400, "Use a nonempty CSV or Excel file under 10 MB with up to 100 columns"
@@ -281,7 +303,8 @@ def upload(
         rows=rows,
         count=len(rows),
         stats=profile_data,
-        score=score, completeness=score,
+        score=score,
+        completeness=score,
         status="Mapping",
         mapping=mapping(rows[0], fields, domains[domain]),
         estimate=0 if mode == "Rules only" else (12 if mode == "High Accuracy" else 8),
@@ -299,13 +322,15 @@ from engine import *
 from fastapi import BackgroundTasks
 
 
-from jobs import JobStore,recover
+from jobs import JobStore, recover
 
 
-def queue(s,r,id,job,tasks):
-    if r["status"] not in ["Paused","Queued"]:r["completed"]=[]
-    r.update(status="Queued",job=job,error="",progress="Preparing analysis")
-    tasks.add_task(JobStore(s.company,id).work)
+def queue(s, r, id, job, tasks):
+    if r["status"] not in ["Paused", "Queued"]:
+        r["completed"] = []
+    r.update(status="Queued", job=job, error="", progress="Preparing analysis")
+    tasks.add_task(JobStore(s.company, id).work)
+
 
 @app.post("/api/action/{id}/{action}")
 def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
@@ -352,7 +377,7 @@ def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
             score=quality(rows, issues),
             status="Review",
         )
-        if r["mode"] != "Rules only" :
+        if r["mode"] != "Rules only":
             queue(s, r, id, "analyze", tasks)
     elif action == "decide" and status == "Review":
         for k, v in d.items():
@@ -405,10 +430,13 @@ def advanced(s, r, id, action, d, tasks):
             r.update(language=d["language"], request=d.get("request", ""))
             if action == "generate":
                 require(
-                    r["mode"] != "Rules only",
+                    r["mode"] != "Rules only" or d.get("script_ai") == "yes",
                     "Select an AI mode when importing to generate scripts",
                 )
-                r.pop("repair",None)
+                r["script_mode"] = (
+                    "Balanced" if r["mode"] == "Rules only" else r["mode"]
+                )
+                r.pop("repair", None)
                 queue(s, r, id, "script", tasks)
             else:
                 r["script"] = d["script"]
@@ -417,10 +445,15 @@ def advanced(s, r, id, action, d, tasks):
                 except RuntimeError as e:
                     raise HTTPException(503, str(e))
                 except Exception as e:
-                    raise HTTPException(400,str(e)[:300] or "Invalid result. Preserve columns, rows and blanks.")
+                    raise HTTPException(
+                        400,
+                        str(e)[:300]
+                        or "Invalid result. Preserve columns, rows and blanks.",
+                    )
                 from sandbox import install_preview
-                install_preview(r,diff)
-                r["error"]=""
+
+                install_preview(r, diff)
+                r["error"] = ""
         elif action == "apply":
             import copy
 
@@ -525,15 +558,23 @@ def edit(domain: str, entity: str, d: dict, s=S):
     kind, fields = entity_info(s, domain, entity)
     data = d["values"]
     require(
-        set(data)<=set(fields) and set(fields)-set(data)<=set(domains[domain]["rules"].get("optional",[]))
+        set(data) <= set(fields)
+        and set(fields) - set(data) <= set(domains[domain]["rules"].get("optional", []))
         and all(isinstance(v, str) for v in data.values())
         and any(data.values()),
         "Enter valid record fields",
     )
-    old=s.get(kind,d["id"],True)["values"] if d.get("id") else {}
-    errors={x["field"]:x["reason"] for x in detect([data],domains[domain]) if x.get("type") in ["Invalid number","Invalid email","Invalid phone","Missing"] or (x.get("type")=="Date" and not x["new"])}
-    errors={k:v for k,v in errors.items() if k not in old or old[k]!=data.get(k)}
-    if errors:raise HTTPException(422,errors)
+    old = s.get(kind, d["id"], True)["values"] if d.get("id") else {}
+    errors = {
+        x["field"]: x["reason"]
+        for x in detect([data], domains[domain])
+        if x.get("type")
+        in ["Invalid number", "Invalid email", "Invalid phone", "Missing"]
+        or (x.get("type") == "Date" and not x["new"])
+    }
+    errors = {k: v for k, v in errors.items() if k not in old or old[k] != data.get(k)}
+    if errors:
+        raise HTTPException(422, errors)
     id = d.get("id")
     if not id:
         require(usage(s) < limits[profile["plan"]], "Plan record limit exceeded")
@@ -623,9 +664,26 @@ def sample(domain: str, entity: str, s=S):
         media_type="text/csv",
     )
 
+
 @app.get("/api/report/{id}")
-def report(id:str,s=S):
-    r=s.get("run",id)
+def report(id: str, s=S):
+    r = s.get("run", id)
     from collections import Counter
-    result={"file":r["name"],"score_before":r.get("before",r["score"]) if "confirmed" in r else None,"score_after":r["score"] if r["status"]=="Applied" else None,"found":r.get("found",0),"approved":sum(x["decision"]=="Approved" for x in r.get("issues",[])),"applied":r.get("fixed",0),"remaining":r.get("remaining"),"breakdown":summary(r)["types"],"analysis":r.get("report",""),"audit":s.all("audit:"+id)}
-    return Response(json.dumps(result,indent=2,ensure_ascii=False),media_type="application/json",headers={"Content-Disposition":"attachment; filename=quality-report.json"})
+
+    result = {
+        "file": r["name"],
+        "score_before": r.get("before", r["score"]) if "confirmed" in r else None,
+        "score_after": r["score"] if r["status"] == "Applied" else None,
+        "found": r.get("found", 0),
+        "approved": sum(x["decision"] == "Approved" for x in r.get("issues", [])),
+        "applied": r.get("fixed", 0),
+        "remaining": r.get("remaining"),
+        "breakdown": summary(r)["types"],
+        "analysis": r.get("report", ""),
+        "audit": s.all("audit:" + id),
+    }
+    return Response(
+        json.dumps(result, indent=2, ensure_ascii=False),
+        media_type="application/json",
+        headers={"Content-Disposition": "attachment; filename=quality-report.json"},
+    )

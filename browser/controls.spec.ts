@@ -1,0 +1,32 @@
+import {test,expect} from "@playwright/test"
+import {randomUUID} from "node:crypto"
+test("local duplicate approval and rejection, reports and original",async({page})=>{
+ test.skip(process.env.OMNI_FINAL==="1")
+ const click=(name:string)=>page.getByRole("button",{name,exact:true}).first().click({timeout:60000})
+ page.on("dialog",dialog=>dialog.accept())
+ await page.goto("/")
+ await page.locator("[name=name]").fill("Contacts")
+ await page.locator("[name=email]").fill(randomUUID()+"@example.invalid")
+ await page.locator("[name=password]").fill(randomUUID())
+ await click("Create workspace")
+ await click("Import data")
+ await page.locator("[name=domain]").selectOption("crm")
+ await page.locator("[name=entity]").selectOption("customers")
+ await page.locator("[type=file]").setInputFiles("samples/customers.csv")
+ await click("Upload and profile")
+ for(const link of ["Original file","Download quality report"]){
+ const file=page.waitForEvent("download");await page.getByText(link,{exact:true}).click();expect(await (await file).path()).toBeTruthy()
+ }
+ await click("Confirm and analyze")
+ await expect(page.locator(".comparison")).toBeVisible()
+ await click("Reject")
+ await expect(page.getByText(/Rejected/).filter({visible:true}).first()).toBeVisible()
+ await click("Merge")
+ await expect(page.getByText(/Approved/).filter({visible:true}).first()).toBeVisible()
+ await click("Apply approved fixes and load data")
+ await expect(page.getByText("Download clean CSV")).toBeVisible()
+ await click("CRM")
+ await expect(page.getByText("customers · 1",{exact:true})).toBeVisible()
+ await click("Runs");await click("Open");await click("Roll back import")
+ await expect(page.locator(".comparison")).toBeVisible()
+})

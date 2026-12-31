@@ -1,0 +1,203 @@
+{
+  "domain": "supply",
+  "mapping": {
+    "PO Number": "order",
+    "Vendor": "supplier",
+    "Qty": "quantity",
+    "Order Date": "date",
+    "Status": "status",
+    "Warehouse": "warehouse"
+  },
+  "issues": [
+    [
+      0,
+      "date",
+      "2025-01-01"
+    ],
+    [
+      3,
+      "status",
+      "Open"
+    ],
+    [
+      4,
+      "quantity",
+      "66"
+    ],
+    [
+      7,
+      "order",
+      "PO-4207"
+    ],
+    [
+      9,
+      "quantity",
+      "33"
+    ],
+    [
+      10,
+      "date",
+      "2025-01-11"
+    ],
+    [
+      15,
+      "date",
+      "2025-01-16"
+    ],
+    [
+      16,
+      "supplier",
+      "Sony Trading"
+    ],
+    [
+      21,
+      "supplier",
+      "Asus Trading"
+    ],
+    [
+      23,
+      "status",
+      "Open"
+    ],
+    [
+      24,
+      "quantity",
+      "61"
+    ],
+    [
+      28,
+      "date",
+      "2025-01-29"
+    ],
+    [
+      29,
+      "order",
+      "PO-4229"
+    ],
+    [
+      31,
+      "quantity",
+      "21"
+    ],
+    [
+      32,
+      "quantity",
+      "27"
+    ],
+    [
+      35,
+      "supplier",
+      "Havells Trading"
+    ],
+    [
+      38,
+      "status",
+      "In transit"
+    ],
+    [
+      41,
+      "quantity",
+      "23"
+    ],
+    [
+      43,
+      "status",
+      "In transit"
+    ],
+    [
+      45,
+      "date",
+      "2025-02-15"
+    ],
+    [
+      46,
+      "order",
+      "PO-4246"
+    ],
+    [
+      47,
+      "supplier",
+      "Sony Trading"
+    ],
+    [
+      48,
+      "date",
+      "2025-02-18"
+    ],
+    [
+      50,
+      "quantity",
+      "84"
+    ],
+    [
+      52,
+      "quantity",
+      "47"
+    ],
+    [
+      55,
+      "supplier",
+      "Logitech Trading"
+    ],
+    [
+      57,
+      "supplier",
+      "Bosch Trading"
+    ],
+    [
+      59,
+      "date",
+      "2025-03-01"
+    ],
+    [
+      60,
+      "date",
+      "2025-03-02"
+    ],
+    [
+      63,
+      "quantity",
+      "77"
+    ],
+    [
+      66,
+      "order",
+      "PO-4266"
+    ],
+    [
+      69,
+      "quantity",
+      "36"
+    ],
+    [
+      71,
+      "status",
+      "Open"
+    ],
+    [
+      74,
+      "order",
+      "PO-4274"
+    ],
+    [
+      75,
+      "order",
+      "PO-4275"
+    ],
+    [
+      77,
+      "supplier",
+      "Havells Trading"
+    ],
+    [
+      78,
+      "supplier",
+      "Epson Trading"
+    ],
+    [
+      79,
+      "quantity",
+      "77"
+    ]
+  ]
+}

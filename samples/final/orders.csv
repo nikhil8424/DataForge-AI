@@ -1,0 +1,81 @@
+PO Number,Vendor,Qty,Order Date,Status,Warehouse
+PO-4200,Philips Trading,29,01/01/2025,Received,Ahmedabad
+PO-4201,Dell Trading,57,2025-01-02,Received,Chandigarh
+PO-4202,Bajaj Trading,73,2025-01-03,Open,Nashik
+PO-4203,JBL Trading,34,2025-01-04,-,Nashik
+PO-4204,Bajaj Trading,0.66 quintals,2025-01-05,Open,Agra
+PO-4205,Bosch Trading,43,2025-01-06,In transit,Kochi
+PO-4206,JBL Trading,21,2025-01-07,In transit,Ranchi
+PO-4206,JBL Trading,74,2025-01-08,In transit,Kochi
+PO-4208,Acer Trading,55,2025-01-09,In transit,Mysuru
+PO-4209,Dell Trading,0.33 quintals,2025-01-10,Received,Nashik
+PO-4210,Bajaj Trading,44,11/01/2025,Received,Nagpur
+PO-4211,Bajaj Trading,49,2025-01-12,Open,Patna
+PO-4212,Acer Trading,84,2025-01-13,Received,Chandigarh
+PO-4213,Bajaj Trading,48,2025-01-14,Received,Pune
+PO-4214,Bosch Trading,51,2025-01-15,Received,Nagpur
+PO-4215,Whirlpool Trading,35,16/01/2025,Open,Chandigarh
+PO-4216,sony trading,35,2025-01-17,Received,Chandigarh
+PO-4217,Panasonic Trading,34,2025-01-18,Received,Pune
+PO-4218,Lenovo Trading,70,2025-01-19,Open,Mysuru
+PO-4219,Bajaj Trading,74,2025-01-20,Open,Pune
+PO-4220,JBL Trading,43,2025-01-21,In transit,Chandigarh
+PO-4221,asus trading,56,2025-01-22,Open,Chandigarh
+PO-4222,Lenovo Trading,71,2025-01-23,Received,Jaipur
+PO-4223,Lenovo Trading,82,2025-01-24,-,Ranchi
+PO-4224,Lenovo Trading,0.61 quintals,2025-01-25,In transit,Nagpur
+PO-4225,Epson Trading,55,2025-01-26,In transit,Nashik
+PO-4226,Nikon Trading,21,2025-01-27,Open,Agra
+PO-4227,Logitech Trading,56,2025-01-28,Received,Lucknow
+PO-4228,Dell Trading,25,29/01/2025,Open,Jaipur
+PO-4228,Panasonic Trading,52,2025-01-30,Received,Indore
+PO-4230,Asus Trading,61,2025-01-31,In transit,Indore
+PO-4231,Havells Trading,0.21 quintals,2025-02-01,Received,Chandigarh
+PO-4232,Dell Trading,27000 g,2025-02-02,Received,Patna
+PO-4233,Dell Trading,45,2025-02-03,Received,Nagpur
+PO-4234,Sony Trading,87,2025-02-04,Open,Mysuru
+PO-4235,havells trading,75,2025-02-05,In transit,Agra
+PO-4236,Whirlpool Trading,61,2025-02-06,In transit,Patna
+PO-4237,JBL Trading,58,2025-02-07,In transit,Pune
+PO-4238,Bajaj Trading,49,2025-02-08,-,Indore
+PO-4239,Lenovo Trading,38,2025-02-09,In transit,Ahmedabad
+PO-4240,Canon Trading,26,2025-02-10,Received,Lucknow
+PO-4241,Canon Trading,23000 g,2025-02-11,Open,Ahmedabad
+PO-4242,Bajaj Trading,80,2025-02-12,In transit,Patna
+PO-4243,Panasonic Trading,54,2025-02-13,-,Chandigarh
+PO-4244,Dell Trading,65,2025-02-14,In transit,Nagpur
+PO-4245,Logitech Trading,50,15/02/2025,Received,Lucknow
+PO-4245,Philips Trading,63,2025-02-16,Received,Surat
+PO-4247,sony trading,59,2025-02-17,In transit,Nashik
+PO-4248,Bajaj Trading,78,18/02/2025,Received,Surat
+PO-4249,Whirlpool Trading,78,2025-02-19,Open,Lucknow
+PO-4250,Sony Trading,84000 g,2025-02-20,Received,Agra
+PO-4251,Lenovo Trading,46,2025-02-21,Received,Patna
+PO-4252,Nikon Trading,0.47 quintals,2025-02-22,Open,Jaipur
+PO-4253,Panasonic Trading,25,2025-02-23,In transit,Chandigarh
+PO-4254,Canon Trading,23,2025-02-24,In transit,Nashik
+PO-4255,logitech trading,57,2025-02-25,Open,Indore
+PO-4256,Panasonic Trading,54,2025-02-26,Open,Surat
+PO-4257,bosch trading,50,2025-02-27,In transit,Ahmedabad
+PO-4258,Logitech Trading,41,2025-02-28,In transit,Patna
+PO-4259,JBL Trading,53,01/03/2025,Received,Nagpur
+PO-4260,Panasonic Trading,44,02/03/2025,In transit,Ranchi
+PO-4261,Epson Trading,67,2025-03-03,Open,Chandigarh
+PO-4262,JBL Trading,70,2025-03-04,Open,Jaipur
+PO-4263,Canon Trading,0.77 quintals,2025-03-05,In transit,Agra
+PO-4264,Acer Trading,25,2025-03-06,In transit,Mysuru
+PO-4265,Bajaj Trading,35,2025-03-07,Open,Surat
+PO-4265,Whirlpool Trading,78,2025-03-08,Open,Indore
+PO-4267,JBL Trading,24,2025-03-09,Open,Jaipur
+PO-4268,Nikon Trading,74,2025-03-10,In transit,Chandigarh
+PO-4269,Lenovo Trading,0.36 quintals,2025-03-11,Received,Lucknow
+PO-4270,Epson Trading,79,2025-03-12,Received,Nashik
+PO-4271,Bosch Trading,59,2025-03-13,-,Pune
+PO-4272,Canon Trading,36,2025-03-14,In transit,Patna
+PO-4273,Panasonic Trading,82,2025-03-15,In transit,Ahmedabad
+PO-4273,Asus Trading,24,2025-03-16,Open,Nashik
+PO-4273,Philips Trading,55,2025-03-17,Open,Agra
+PO-4276,Whirlpool Trading,81,2025-03-18,Open,Ranchi
+PO-4277,havells trading,51,2025-03-19,Received,Nashik
+PO-4278,epson trading,59,2025-03-20,Open,Jaipur
+PO-4279,Panasonic Trading,77000 g,2025-03-21,Open,Ahmedabad
