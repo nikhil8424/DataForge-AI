@@ -12,7 +12,7 @@ Private fields stay out of the planner. Text processing may use reversible token
 
 ## Frozen evaluation
 
-The independent inputs and labelled answer key were committed in 42a8ccf. Each of four datasets has 90 rows comprising 30 clean rows and 60 rows with one seeded error. The test covers products, supplier prices, customers and orders. Ambiguous missing contacts, unverified prices and repeated identifiers have no assumed target. Currency and unit conversions, unambiguous spelling and formatting changes have explicit targets. The evaluator verifies the SHA-256 manifest, allowing Windows or Unix line endings, before scoring. The first preflight halted on a line-ending difference before predictions. Only one scoring pass was executed. See [results](holdout-results.json).
+The independent inputs and labelled answer key were committed in 42a8ccf. Each of four datasets has 90 rows comprising 30 clean rows and 60 rows with one seeded error. The test covers products, supplier prices, customers and orders. Ambiguous missing contacts, unverified prices and repeated identifiers have no assumed target. Currency and unit conversions, unambiguous spelling and formatting changes have explicit targets. The evaluator verifies the SHA-256 manifest, allowing Windows or Unix line endings, before scoring. The first preflight halted on a line-ending difference before predictions. Only one scoring pass was executed. See [results](../holdout-results.json).
 
 | Measure | Count | Result |
 |---|---:|---:|

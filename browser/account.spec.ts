@@ -125,7 +125,7 @@ for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     }
     if (size === "phone") await button("Open menu").click();
     await button("Sign out").click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
     await page.goto("/login");
     await page.locator("[name=email]").fill(email);
     await page.locator("[name=password]").fill(password);
