@@ -18,12 +18,14 @@ def reserve(p, minute, day):
             ),
             {"p": p},
         ).all()
-        if len(recent) >= day or sum(now - x.at < 60 for x in recent) >= minute:
+        if len(recent)>=day:
             return None
         if len(recent) >= 3 and all(
             x.status == "failed" and now - x.at < 180 for x in recent[:3]
         ):
             return None
+        if len(recent)>=minute and now-recent[minute-1].at<60:
+            return 60.1-now+recent[minute-1].at
         i = uid()
         c.execute(
             text("INSERT INTO provider_requests VALUES (:i,:p,:t,'pending')"),
@@ -32,11 +34,11 @@ def reserve(p, minute, day):
         return i
 
 
-def finish(i, ok):
+def finish(i, status):
     if i == "test":
         return
     with engine.begin() as c:
         c.execute(
             text("UPDATE provider_requests SET status=:s WHERE id=:i"),
-            {"i": i, "s": "ok" if ok else "failed"},
+            {"i": i, "s": "failed" if status in ["429","outage"] else status},
         )

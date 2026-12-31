@@ -203,6 +203,8 @@ def run_graph(s, r, job):
         nodes += ["Code Generator", "Code Reviewer"]
 
     def process(name, state):
+        if name in r.get("completed",[]):return {"done":name}
+        if hasattr(s,"progress"):s.progress("Running "+name)
         if name == "Schema":
             mapping_ai(s, r)
         elif name == "Validator":
@@ -227,6 +229,8 @@ def run_graph(s, r, job):
             generate(s, r, name)
         elif name != "Orchestrator":
             enrich(s, r, name)
+        r.setdefault("completed",[]).append(name)
+        if hasattr(s,"progress"):s.progress("Finished "+name)
         return {"done": name}
 
     graph = StateGraph(dict)

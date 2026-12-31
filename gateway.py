@@ -1,8 +1,8 @@
 from quota import reserve, finish
-import os, json, time, hashlib
+import re,os, json, time, hashlib
 from pathlib import Path
 from dotenv import load_dotenv
-from openai import OpenAI, RateLimitError
+from openai import OpenAI, RateLimitError, APIConnectionError, APIStatusError
 from pydantic import BaseModel, Field, ConfigDict
 
 load_dotenv()
@@ -16,7 +16,7 @@ allowed = {
 
 
 class Decision(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid",coerce_numbers_to_str=True)
     key: str
     value: str
     reason: str
@@ -37,6 +37,7 @@ def model(p, mode):
 
 
 def ready(p, mode):
+    if os.getenv("OMNI_DISABLE_LIVE")=="1":return False
     return bool(
         os.getenv(p.upper() + "_API_KEY")
         and model(p, mode) in allowed[p]
@@ -59,6 +60,7 @@ class Paused(Exception):
 
 def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
     only = only or getattr(s, "provider", "")
+    malformed=False
     primary = cfg["routes"][agent]
     for p in dict.fromkeys([primary, *providers]):
         route_mode = (
@@ -82,21 +84,12 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
         for attempt in range(2):
             now = time.time()
             _, minute, daily = providers[p]
-            recent = [
-                x
-                for x in s.all("call")
-                if x["provider"] == p and now - x["created"] < 86400
-            ]
-            if (
-                len(recent) >= daily
-                or sum(now - x["created"] < 60 for x in recent) >= minute
-            ):
-                break
-            if len(recent) >= 3 and all(
-                x["status"] != "ok" and now - x["created"] < 180 for x in recent[:3]
-            ):
-                break
-            ticket = reserve(p, minute, daily)
+            ticket=reserve(p,minute,daily)
+            while isinstance(ticket,float):
+                if hasattr(s,"progress"):s.progress("waiting for AI limit")
+                time.sleep(ticket)
+                if hasattr(s,"progress"):s.progress("Running "+agent)
+                ticket=reserve(p,minute,daily)
             if not ticket:
                 break
             log = dict(
@@ -110,6 +103,7 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
             try:
                 result = client(p).chat.completions.create(
                     model=m,
+                    **({"response_format":{"type":"json_schema","json_schema":{"name":"analysis","schema":Answer.model_json_schema()}}} if p=="gemini" else {}),
                     messages=[
                         dict(role="system", content=system),
                         dict(role="user", content=prompt),
@@ -120,9 +114,9 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                     model=result.model,
                     tokens=result.usage.total_tokens if result.usage else 0,
                 )
-                answer = Answer.model_validate_json(
-                    result.choices[0].message.content or ""
-                )
+                raw=(result.choices[0].message.content or "").strip()
+                fence=re.fullmatch(r"`{3}(?:json)?\s*(.*?)\s*`{3}",raw,re.I|re.S)
+                answer=Answer.model_validate_json(fence[1] if fence else raw)
                 log["status"] = "ok"
                 s.save("cache", dict(key=key, answer=answer.model_dump()))
                 return answer, p
@@ -132,13 +126,20 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                     time.sleep(2)
             except ValueError:
                 log["status"] = "invalid"
+                malformed=True
                 system += " Repair response format. All four fields required, confidence between zero and one."
+            except APIConnectionError:
+                log["status"]="outage"
+            except APIStatusError as e:
+                log["status"]="outage" if e.status_code>=500 else "request"
+                break
             except Exception:
                 break
             finally:
-                finish(ticket, log["status"] == "ok")
+                finish(ticket,log["status"])
                 log["ms"] = round((time.time() - now) * 1000)
                 s.save("call", log)
+    if malformed:raise ValueError("Invalid response format")
     raise Paused(
         "No available free provider. Check configuration or retry after quota resets."
     )

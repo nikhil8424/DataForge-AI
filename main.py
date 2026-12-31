@@ -3,7 +3,12 @@ from fastapi import FastAPI, Request, Response, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from db import *
 
-app = FastAPI()
+from contextlib import asynccontextmanager
+@asynccontextmanager
+async def startup(app):
+    recover()
+    yield
+app = FastAPI(lifespan=startup)
 
 
 def require(ok, msg="Invalid input", status=400):
@@ -223,7 +228,7 @@ def detail(id: str, s=S):
         if r["status"] == "Applied"
         else r["rows"]
     )
-    return dict(r, rows=preview_rows[:10], audit=s.all("audit:" + id))
+    return dict(r, id=id, rows=preview_rows[:10], audit=s.all("audit:" + id))
 
 
 @app.post("/api/upload")
@@ -289,32 +294,19 @@ from engine import *
 from fastapi import BackgroundTasks
 
 
-def work(company, id):
-    with engine.begin() as conn:
-        s = Store(conn, company)
-        r = s.get("run", id, True)
-        if r["status"] != "Queued":
-            return
-        try:
-            run_graph(s, r, r["job"])
-            r.update(status="Mapping" if r["job"] == "schema" else "Review", error="")
-        except Paused as e:
-            r.update(status="Paused", error=str(e))
-        except Exception as e:
-            r.update(status="Paused", error="Job failed: " + type(e).__name__)
-        s.save("run", r, id)
+from jobs import JobStore,recover
 
 
-def queue(s, r, id, job, tasks):
-    r.update(status="Queued", job=job, error="")
-    tasks.add_task(work, s.company, id)
-
+def queue(s,r,id,job,tasks):
+    if r["status"] not in ["Paused","Queued"]:r["completed"]=[]
+    r.update(status="Queued",job=job,error="",progress="Preparing analysis")
+    tasks.add_task(JobStore(s.company,id).work)
 
 @app.post("/api/action/{id}/{action}")
 def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
     r = s.get("run", id, True)
     status = r["status"]
-    if action == "resume" and status in ["Paused", "Queued"]:
+    if action == "resume" and status == "Paused":
         queue(s, r, id, r["job"], tasks)
     elif action == "local" and status == "Paused":
         r.update(

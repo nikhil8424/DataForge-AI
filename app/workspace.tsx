@@ -390,7 +390,7 @@ export default function Workspace({ user, api, logout }: any) {
                   <Button onClick={() => task(() => open(run.id))}>
                     Refresh
                   </Button>
-                  <Button onClick={() => act("resume")}>Resume</Button>
+                  {run.status==="Paused"?<Button onClick={()=>act("resume")}>Resume</Button>:<p role="status">{run.progress}</p>}
                   {run.status === "Paused" && (
                     <Button onClick={() => act("local")}>
                       Continue with local results
