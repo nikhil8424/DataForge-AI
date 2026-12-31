@@ -1,0 +1,29 @@
+{
+  "providers": {
+    "gemini": [
+      "https://generativelanguage.googleapis.com/v1beta/openai/",
+      5,
+      40
+    ],
+    "groq": [
+      "https://api.groq.com/openai/v1",
+      15,
+      200
+    ],
+    "openrouter": [
+      "https://openrouter.ai/api/v1",
+      5,
+      45
+    ]
+  },
+  "routes": {
+    "Schema": "gemini",
+    "Duplicate Matching": "gemini",
+    "Fix Planner": "gemini",
+    "Code Generator": "openrouter",
+    "Anomaly": "groq",
+    "Semantic Cleaning": "groq",
+    "Code Reviewer": "groq",
+    "Reporter": "groq"
+  }
+}
