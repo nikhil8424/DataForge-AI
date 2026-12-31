@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "mapping_accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "fix_accuracy": 0.3333333333333333,
+    "true_issues": 30,
+    "detected": 30
+  },
+  "single": "Not run. Requires --live and configured free providers.",
+  "multiple": "Not run. Requires --live and configured free providers."
+}

@@ -2,272 +2,625 @@ import hashlib, hmac, secrets, time
 from fastapi import FastAPI, Request, Response, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from db import *
-app=FastAPI()
-def require(ok,msg="Invalid input",status=400):
-    if not ok:raise HTTPException(status,msg)
+
+app = FastAPI()
+
+
+def require(ok, msg="Invalid input", status=400):
+    if not ok:
+        raise HTTPException(status, msg)
+
+
 @app.middleware("http")
-async def guard(req,call_next):
-    if req.method!="GET" and req.headers.get("x-omni")!="1":
-        return JSONResponse({"detail":"Missing request header"},403)
-    response=await call_next(req)
-    response.headers["Cache-Control"]="no-store"
+async def guard(req, call_next):
+    if req.method != "GET" and req.headers.get("x-omni") != "1":
+        return JSONResponse({"detail": "Missing request header"}, 403)
+    response = await call_next(req)
+    response.headers["Cache-Control"] = "no-store"
     return response
+
+
 def connection():
-    with engine.begin() as conn:yield conn
-def password(p,salt):
-    return hashlib.pbkdf2_hmac("sha256",p.encode(),salt.encode(),600000).hex()
-def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+    with engine.begin() as conn:
+        yield conn
+
+
+def password(p, salt):
+    return hashlib.pbkdf2_hmac("sha256", p.encode(), salt.encode(), 600000).hex()
+
+
+def digest(s):
+    return hashlib.sha256(s.encode()).hexdigest()
+
+
 class Store:
-    def __init__(self,c,company):
-        self.c,self.company=c,company
-    def scope(self,kind):
-        return and_(objects.c.company==self.company,objects.c.kind==kind)
-    def save(self,kind,data,id=None):
+    def __init__(self, c, company):
+        self.c, self.company = c, company
+
+    def scope(self, kind):
+        return and_(objects.c.company == self.company, objects.c.kind == kind)
+
+    def save(self, kind, data, id=None):
         if id:
-            require(self.c.execute(objects.update().where(self.scope(kind),objects.c.id==id).values(body=data)).rowcount,"Missing record",404)
+            require(
+                self.c.execute(
+                    objects.update()
+                    .where(self.scope(kind), objects.c.id == id)
+                    .values(body=data)
+                ).rowcount,
+                "Missing record",
+                404,
+            )
         else:
-            id=uid()
-            self.c.execute(objects.insert().values(id=id,company=self.company,kind=kind,body=data,created=time.time()))
+            id = uid()
+            self.c.execute(
+                objects.insert().values(
+                    id=id,
+                    company=self.company,
+                    kind=kind,
+                    body=data,
+                    created=time.time(),
+                )
+            )
         return id
-    def all(self,kind):
-        return [dict(r.body,id=r.id,created=r.created) for r in self.c.execute(select(objects).where(self.scope(kind)).order_by(objects.c.created.desc()))]
-    def get(self,kind,id,lock=False):
-        q=select(objects.c.body).where(self.scope(kind),objects.c.id==id)
-        data=self.c.scalar(q.with_for_update() if lock else q)
-        require(data is not None,"Missing record",404)
+
+    def all(self, kind):
+        return [
+            dict(r.body, id=r.id, created=r.created)
+            for r in self.c.execute(
+                select(objects)
+                .where(self.scope(kind))
+                .order_by(objects.c.created.desc())
+            )
+        ]
+
+    def get(self, kind, id, lock=False):
+        q = select(objects.c.body).where(self.scope(kind), objects.c.id == id)
+        data = self.c.scalar(q.with_for_update() if lock else q)
+        require(data is not None, "Missing record", 404)
         return data
-    def profile(self,lock=False):return self.get("profile",self.company,lock)
-def current(req:Request,c=Depends(connection,scope="function")):
-    company=c.scalar(select(sessions.c.company).where(sessions.c.token==digest(req.cookies.get("sid","")),sessions.c.expires>time.time()))
-    require(company,"Sign in",401)
-    return Store(c,company)
-S=Depends(current,scope="function")
+
+    def profile(self, lock=False):
+        return self.get("profile", self.company, lock)
+
+
+def current(req: Request, c=Depends(connection, scope="function")):
+    company = c.scalar(
+        select(sessions.c.company).where(
+            sessions.c.token == digest(req.cookies.get("sid", "")),
+            sessions.c.expires > time.time(),
+        )
+    )
+    require(company, "Sign in", 401)
+    return Store(c, company)
+
+
+S = Depends(current, scope="function")
+
+
 @app.post("/api/auth/{action}")
-def auth(action:str,d:dict,res:Response,req:Request,c=Depends(connection,scope="function")):
-    if action=="logout":
-        c.execute(sessions.delete().where(sessions.c.token==digest(req.cookies.get("sid",""))))
+def auth(
+    action: str,
+    d: dict,
+    res: Response,
+    req: Request,
+    c=Depends(connection, scope="function"),
+):
+    if action == "logout":
+        c.execute(
+            sessions.delete().where(
+                sessions.c.token == digest(req.cookies.get("sid", ""))
+            )
+        )
         res.delete_cookie("sid")
         return {}
-    email=str(d.get("email","")).strip().lower()
-    p=str(d.get("password",""))
-    require("@" in email and 8<=len(p)<=256,"Use an email and at least 8 password characters")
-    if action=="signup":
-        modules=d.get("modules",[])
-        require(d.get("name","").strip() and modules and set(modules)<=set(["commerce","crm","supply"]),"Enter company and select modules")
-        company=uid()
-        try:c.execute(users.insert().values(email=email,secret=password(p,company),company=company))
-        except exc.IntegrityError:raise HTTPException(409,"Email already registered")
-        c.execute(objects.insert().values(company=company,id=company,kind="profile",created=time.time(),body=dict(name=d["name"],modules=modules,plan="Starter")))
+    email = str(d.get("email", "")).strip().lower()
+    p = str(d.get("password", ""))
+    require(
+        "@" in email and 8 <= len(p) <= 256,
+        "Use an email and at least 8 password characters",
+    )
+    if action == "signup":
+        modules = d.get("modules", [])
+        require(
+            d.get("name", "").strip()
+            and modules
+            and set(modules) <= set(["commerce", "crm", "supply"]),
+            "Enter company and select modules",
+        )
+        company = uid()
+        try:
+            c.execute(
+                users.insert().values(
+                    email=email, secret=password(p, company), company=company
+                )
+            )
+        except exc.IntegrityError:
+            raise HTTPException(409, "Email already registered")
+        c.execute(
+            objects.insert().values(
+                company=company,
+                id=company,
+                kind="profile",
+                created=time.time(),
+                body=dict(name=d["name"], modules=modules, plan="Starter"),
+            )
+        )
     else:
-        u=c.execute(select(users).where(users.c.email==email)).first()
-        require(u and hmac.compare_digest(password(p,u.company),u.secret),"Invalid credentials",401)
-        company=u.company
-    token=secrets.token_urlsafe(40)
-    c.execute(sessions.insert().values(company=company,token=digest(token),expires=time.time()+86400))
-    res.set_cookie("sid",token,httponly=True,samesite="strict",max_age=86400)
-    return Store(c,company).profile()
+        u = c.execute(select(users).where(users.c.email == email)).first()
+        require(
+            u and hmac.compare_digest(password(p, u.company), u.secret),
+            "Invalid credentials",
+            401,
+        )
+        company = u.company
+    token = secrets.token_urlsafe(40)
+    c.execute(
+        sessions.insert().values(
+            company=company, token=digest(token), expires=time.time() + 86400
+        )
+    )
+    res.set_cookie("sid", token, httponly=True, samesite="strict", max_age=86400)
+    return Store(c, company).profile()
+
+
 @app.get("/api/me")
-def me(s=S):return s.profile()
+def me(s=S):
+    return s.profile()
+
+
 from clean import *
-from fastapi import UploadFile,Form
+from fastapi import UploadFile, Form
+
+
 def catalog(s):
-    modules=s.profile()["modules"]
-    return {d:v["entities"] for d,v in domains.items() if d in modules or d not in ["commerce","crm","supply"]}
+    modules = s.profile()["modules"]
+    return {
+        d: v["entities"]
+        for d, v in domains.items()
+        if d in modules or d not in ["commerce", "crm", "supply"]
+    }
+
+
 @app.get("/api/catalog")
-def choices(s=S):return catalog(s)
+def choices(s=S):
+    return catalog(s)
+
+
 def summary(r):
-    return {k:v for k,v in r.items() if k in ["id","created","name","domain","entity","score","status","count","found","fixed","mode","estimate","error"]}
+    return {
+        k: v
+        for k, v in r.items()
+        if k
+        in [
+            "id",
+            "created",
+            "name",
+            "domain",
+            "entity",
+            "score",
+            "status",
+            "count",
+            "found",
+            "fixed",
+            "mode",
+            "estimate",
+            "error",
+        ]
+    }
+
+
 @app.get("/api/runs")
-def runs(s=S):return list(map(summary,s.all("run")))
+def runs(s=S):
+    return list(map(summary, s.all("run")))
+
+
 @app.get("/api/run/{id}")
-def detail(id:str,s=S):
-    r=s.get("run",id)
-    return dict(r,rows=r["rows"][:10],audit=s.all("audit:"+id))
+def detail(id: str, s=S):
+    r = s.get("run", id)
+    preview_rows = (
+        s.get("version:" + id, r["version"])["rows"]
+        if r["status"] == "Applied"
+        else r["rows"]
+    )
+    return dict(r, rows=preview_rows[:10], audit=s.all("audit:" + id))
+
+
 @app.post("/api/upload")
-def upload(file:UploadFile,domain:str=Form(),entity:str=Form(),mode:str=Form("Rules only"),s=S):
-    profile=s.profile(True)
-    require(entity in catalog(s).get(domain,{}))
-    raw=file.file.read(10000001)
-    try:rows=parse(file.filename,raw)
-    except Exception:raise HTTPException(400,"Use a nonempty CSV or Excel file under 10 MB with up to 100 columns")
-    require(len(rows)+usage(s)<=limits[profile["plan"]],"Plan record limit exceeded")
-    fields=domains[domain]["entities"][entity]
-    profile_data=stats(rows)
-    score=round(100*(1-sum(x["missing"] for x in profile_data.values())/(len(rows)*len(profile_data))),1)
-    source=s.save("source",dict(raw=base64.b64encode(raw).decode(),name=file.filename))
-    r=dict(name=file.filename,domain=domain,entity=entity,fields=fields,source=source,mode=mode,rows=rows,count=len(rows),stats=profile_data,score=score,status="Mapping",mapping=mapping(rows[0],fields,domains[domain]),estimate=0 if mode=="Rules only" else (12 if mode=="High Accuracy" else 8))
-    return dict(id=s.save("run",r))
+def upload(
+    file: UploadFile,
+    domain: str = Form(),
+    entity: str = Form(),
+    mode: str = Form("Rules only"),
+    s=S,
+):
+    profile = s.profile(True)
+    require(mode in ["Rules only", "Fast", "Balanced", "High Accuracy"])
+    require(entity in catalog(s).get(domain, {}))
+    raw = file.file.read(10000001)
+    try:
+        rows = parse(file.filename, raw)
+    except Exception:
+        raise HTTPException(
+            400, "Use a nonempty CSV or Excel file under 10 MB with up to 100 columns"
+        )
+    require(
+        len(rows) + usage(s) <= limits[profile["plan"]], "Plan record limit exceeded"
+    )
+    fields = domains[domain]["entities"][entity]
+    profile_data = stats(rows)
+    score = round(
+        100
+        * (
+            1
+            - sum(x["missing"] for x in profile_data.values())
+            / (len(rows) * len(profile_data))
+        ),
+        1,
+    )
+    source = s.save(
+        "source", dict(raw=base64.b64encode(raw).decode(), name=file.filename)
+    )
+    r = dict(
+        name=file.filename,
+        domain=domain,
+        entity=entity,
+        fields=fields,
+        source=source,
+        mode=mode,
+        rows=rows,
+        count=len(rows),
+        stats=profile_data,
+        score=score,
+        status="Mapping",
+        mapping=mapping(rows[0], fields, domains[domain]),
+        estimate=0 if mode == "Rules only" else (12 if mode == "High Accuracy" else 8),
+    )
+    return dict(id=s.save("run", r))
+
+
 @app.get("/api/original/{id}")
-def original(id:str,s=S):
-    src=s.get("source",s.get("run",id)["source"])
-    return Response(base64.b64decode(src["raw"]),media_type="application/octet-stream")
+def original(id: str, s=S):
+    src = s.get("source", s.get("run", id)["source"])
+    return Response(base64.b64decode(src["raw"]), media_type="application/octet-stream")
+
+
 from engine import *
 from fastapi import BackgroundTasks
-def work(company,id):
+
+
+def work(company, id):
     with engine.begin() as conn:
-        s=Store(conn,company)
-        r=s.get("run",id,True)
-        if r["status"]!="Queued":return
+        s = Store(conn, company)
+        r = s.get("run", id, True)
+        if r["status"] != "Queued":
+            return
         try:
-            run_graph(s,r,r["job"])
-            r.update(status="Mapping" if r["job"]=="schema" else "Review",error="")
-        except Paused as e:r.update(status="Paused",error=str(e))
-        except Exception as e:r.update(status="Paused",error="Job failed: "+type(e).__name__)
-        s.save("run",r,id)
-def queue(s,r,id,job,tasks):
-    r.update(status="Queued",job=job,error="")
-    tasks.add_task(work,s.company,id)
+            run_graph(s, r, r["job"])
+            r.update(status="Mapping" if r["job"] == "schema" else "Review", error="")
+        except Paused as e:
+            r.update(status="Paused", error=str(e))
+        except Exception as e:
+            r.update(status="Paused", error="Job failed: " + type(e).__name__)
+        s.save("run", r, id)
+
+
+def queue(s, r, id, job, tasks):
+    r.update(status="Queued", job=job, error="")
+    tasks.add_task(work, s.company, id)
+
+
 @app.post("/api/action/{id}/{action}")
-def change(id:str,action:str,d:dict,tasks:BackgroundTasks,s=S):
-    r=s.get("run",id,True)
-    status=r["status"]
-    if action=="resume" and status in ["Paused","Queued"]:queue(s,r,id,r["job"],tasks)
-    elif action=="local" and status=="Paused":
-        r.update(status="Mapping" if r["job"]=="schema" else "Review",error="",mode="Rules only")
-    elif action=="schema" and status=="Mapping":queue(s,r,id,"schema",tasks)
-    elif action=="confirm" and status=="Mapping":
-        m=d["mapping"]
-        values=[v for v in m.values() if v]
-        require(values and set(m)==set(r["mapping"]) and len(values)==len(set(values)) and set(values)<=set(r["fields"]),"Choose a distinct target for each mapped column")
-        rows=mapped(r["rows"],m,r["fields"])
-        issues=detect(rows,domains[r["domain"]])
-        prior={(x["field"],x["old"]):x["new"] for x in reversed(s.all("approved:"+r["entity"]))}
+def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
+    r = s.get("run", id, True)
+    status = r["status"]
+    if action == "resume" and status in ["Paused", "Queued"]:
+        queue(s, r, id, r["job"], tasks)
+    elif action == "local" and status == "Paused":
+        r.update(
+            status="Mapping" if r["job"] == "schema" else "Review",
+            error="",
+            mode="Rules only",
+        )
+    elif action == "schema" and status == "Mapping":
+        queue(s, r, id, "schema", tasks)
+    elif action == "confirm" and status == "Mapping":
+        m = d["mapping"]
+        values = [v for v in m.values() if v]
+        require(
+            values
+            and set(m) == set(r["mapping"])
+            and len(values) == len(set(values))
+            and set(values) <= set(r["fields"]),
+            "Choose a distinct target for each mapped column",
+        )
+        rows = mapped(r["rows"], m, r["fields"])
+        issues = detect(rows, domains[r["domain"]])
+        prior = {
+            (x["field"], x["old"]): x["new"]
+            for x in reversed(s.all("approved:" + r["entity"]))
+        }
         for i in issues:
-            if (i["field"],i["old"]) in prior and i["old"] and not i["sensitive"]:
-                i.update(new=prior[i["field"],i["old"]],confidence=1,reason="Previously approved")
-        r.update(rows=rows,confirmed=m,issues=issues,found=len(issues),score=quality(rows,issues),status="Review")
-        if r["mode"]!="Rules only" and issues:queue(s,r,id,"analyze",tasks)
-    elif action=="decide" and status=="Review":
-        for k,v in d.items():
-            require(k.isdigit() and int(k)<len(r["issues"]))
-            item=r["issues"][int(k)]
-            require(v["decision"] in ["Approved","Rejected","Pending"])
-            if len(d)>1:require(not item["sensitive"] and item["confidence"]>=.9 and v["new"]==item["new"])
-            if v["decision"]=="Approved":require(str(v["new"]).strip() or item["merge"] is not None,"Provide a verified replacement first")
-            item.update(decision=v["decision"],new=str(v["new"]))
-    else:advanced(s,r,id,action,d,tasks)
-    s.save("run",r,id)
+            if (i["field"], i["old"]) in prior and i["old"] and not i["sensitive"]:
+                i.update(
+                    new=prior[i["field"], i["old"]],
+                    confidence=1,
+                    reason="Previously approved",
+                )
+        r.update(
+            rows=rows,
+            confirmed=m,
+            issues=issues,
+            found=len(issues),
+            score=quality(rows, issues),
+            status="Review",
+        )
+        if r["mode"] != "Rules only" and issues:
+            queue(s, r, id, "analyze", tasks)
+    elif action == "decide" and status == "Review":
+        for k, v in d.items():
+            require(k.isdigit() and int(k) < len(r["issues"]))
+            item = r["issues"][int(k)]
+            require(v["decision"] in ["Approved", "Rejected", "Pending"])
+            if len(d) > 1:
+                require(
+                    not item["sensitive"]
+                    and item["confidence"] >= 0.9
+                    and v["new"] == item["new"]
+                )
+            if v["decision"] == "Approved":
+                require(
+                    str(v["new"]).strip() or item["merge"] is not None,
+                    "Provide a verified replacement first",
+                )
+            item.update(decision=v["decision"], new=str(v["new"]))
+    else:
+        advanced(s, r, id, action, d, tasks)
+    if action in ["confirm", "decide", "schema", "local", "resume"]:
+        s.save("audit:" + id, dict(action=action, score=r["score"], changes=d))
+    s.save("run", r, id)
     return summary(r)
 
+
 from sandbox import preview
-def bucket(r):return "record:"+r["domain"]+":"+r["entity"]
-def advanced(s,r,id,action,d,tasks):
-    if action=="rollback":
-        require(r["status"]=="Applied")
+
+
+def bucket(r):
+    return "record:" + r["domain"] + ":" + r["entity"]
+
+
+def advanced(s, r, id, action, d, tasks):
+    if action == "rollback":
+        require(r["status"] == "Applied")
         for key in r["loaded"]:
-            obj=s.get(bucket(r),key,True)
-            require(obj.get("run")==id and not obj.get("edited"),"A module record was edited. Rollback would lose changes.",409)
-            s.c.execute(objects.delete().where(s.scope(bucket(r)),objects.c.id==key))
-        r.update(status="Review",score=r["before"],fixed=0,loaded=[])
+            obj = s.get(bucket(r), key, True)
+            require(
+                obj.get("run") == id and not obj.get("edited"),
+                "A module record was edited. Rollback would lose changes.",
+                409,
+            )
+            s.c.execute(objects.delete().where(s.scope(bucket(r)), objects.c.id == key))
+        r.update(status="Review", score=r["before"], fixed=0, loaded=[])
     else:
-        require(r["status"]=="Review","Complete the mapping first")
-        if action in ["generate","test"]:
-            require(d["language"] in ["SQL","Python"])
-            r.update(language=d["language"],request=d.get("request",""))
-            if action=="generate":
-                require(r["mode"]!="Rules only","Select an AI mode when importing to generate scripts")
-                queue(s,r,id,"script",tasks)
+        require(r["status"] == "Review", "Complete the mapping first")
+        if action in ["generate", "test"]:
+            require(d["language"] in ["SQL", "Python"])
+            r.update(language=d["language"], request=d.get("request", ""))
+            if action == "generate":
+                require(
+                    r["mode"] != "Rules only",
+                    "Select an AI mode when importing to generate scripts",
+                )
+                queue(s, r, id, "script", tasks)
             else:
-                r["script"]=d["script"]
-                try:diff=preview(r,r["language"],r["script"])
-                except RuntimeError as e:raise HTTPException(503,str(e))
-                except Exception:raise HTTPException(400,"Test failed. Preserve rows, fields and nonempty values. Use a supported SELECT or clean(rows).")
-                r["issues"]=[x for x in r["issues"] if x["reason"]!="Script preview"]+diff
-                r.update(preview=len(diff),found=len(r["issues"]))
-        elif action=="apply":
+                r["script"] = d["script"]
+                try:
+                    diff = preview(r, r["language"], r["script"])
+                except RuntimeError as e:
+                    raise HTTPException(503, str(e))
+                except Exception:
+                    raise HTTPException(
+                        400,
+                        "Test failed. Preserve rows, fields and nonempty values. Use a supported SELECT or clean(rows).",
+                    )
+                r["issues"] = [
+                    x for x in r["issues"] if x["reason"] != "Script preview"
+                ] + diff
+                r.update(preview=len(diff), found=len(r["issues"]))
+        elif action == "apply":
             import copy
-            rows=copy.deepcopy(r["rows"])
-            merged=set()
-            changed=set()
+
+            rows = copy.deepcopy(r["rows"])
+            merged = set()
+            changed = set()
             for x in r["issues"]:
-                if x["decision"]!="Approved":continue
-                i,f=x["row"],x["field"]
-                require((i,f) not in changed,"Two approved changes target the same field")
-                changed.add((i,f))
+                if x["decision"] != "Approved":
+                    continue
+                i, f = x["row"], x["field"]
+                require(
+                    (i, f) not in changed, "Two approved changes target the same field"
+                )
+                changed.add((i, f))
                 if x["merge"] is None:
-                    rows[i][f]=x["new"]
-                    if x["old"].strip() and not x["sensitive"]:s.save("approved:"+r["entity"],x)
+                    rows[i][f] = x["new"]
+                    if x["old"].strip() and not x["sensitive"]:
+                        s.save("approved:" + r["entity"], x)
             for x in r["issues"]:
-                if x["decision"]=="Approved" and x["merge"] is not None:
-                    src=rows[x["row"]]
-                    dest=rows[x["merge"]]
+                if x["decision"] == "Approved" and x["merge"] is not None:
+                    src = rows[x["row"]]
+                    dest = rows[x["merge"]]
                     for k in src:
-                        if not dest[k]:dest[k]=src[k]
+                        if not dest[k]:
+                            dest[k] = src[k]
                     merged.add(x["row"])
-            rows=[v for i,v in enumerate(rows) if i not in merged]
-            left=detect(rows,domains[r["domain"]])
-            score=quality(rows,left)
-            version=s.save("version:"+id,dict(rows=rows,issues=r["issues"],score=score,script=r.get("script","")))
-            loaded=[s.save(bucket(r),dict(values=row,run=id,version=version)) for row in rows]
-            r.update(status="Applied",version=version,before=r["score"],score=score,loaded=loaded,fixed=len(changed),remaining=len(left))
-        else:raise HTTPException(400,"Unknown action")
-    s.save("audit:"+id,dict(action=action,version=r.get("version",""),score=r["score"]))
+            rows = [v for i, v in enumerate(rows) if i not in merged]
+            left = detect(rows, domains[r["domain"]])
+            score = quality(rows, left)
+            version = s.save(
+                "version:" + id,
+                dict(
+                    rows=rows,
+                    issues=r["issues"],
+                    score=score,
+                    script=r.get("script", ""),
+                ),
+            )
+            loaded = [
+                s.save(bucket(r), dict(values=row, run=id, version=version))
+                for row in rows
+            ]
+            r.update(
+                status="Applied",
+                version=version,
+                before=r["score"],
+                score=score,
+                loaded=loaded,
+                fixed=len(changed),
+                remaining=len(left),
+            )
+        else:
+            raise HTTPException(400, "Unknown action")
+    s.save(
+        "audit:" + id,
+        dict(action=action, version=r.get("version", ""), score=r["score"]),
+    )
+
+
 @app.get("/api/audit/{id}")
-def audit(id:str,s=S):
-    s.get("run",id)
-    return s.all("audit:"+id)
+def audit(id: str, s=S):
+    s.get("run", id)
+    return s.all("audit:" + id)
+
+
 @app.get("/api/download/{id}/{version}")
-def download(id:str,version:str,s=S):
-    rows=s.get("version:"+id,version)["rows"]
+def download(id: str, version: str, s=S):
+    rows = s.get("version:" + id, version)["rows"]
     import csv
-    buf=io.StringIO()
-    w=csv.DictWriter(buf,fieldnames=list(rows[0]))
+
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0]))
     w.writeheader()
-    for row in rows:w.writerow({k:("'"+v if v.lstrip().startswith(("=","+","-","@")) else v) for k,v in row.items()})
-    return Response(buf.getvalue(),media_type="text/csv")
-def entity_info(s,domain,entity):
-    require(domain in s.profile()["modules"] and entity in catalog(s).get(domain,{}),"Unavailable module",404)
-    return "record:"+domain+":"+entity,domains[domain]["entities"][entity]
+    for row in rows:
+        w.writerow(
+            {
+                k: ("'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v)
+                for k, v in row.items()
+            }
+        )
+    return Response(buf.getvalue(), media_type="text/csv")
+
+
+def entity_info(s, domain, entity):
+    require(
+        domain in s.profile()["modules"] and entity in catalog(s).get(domain, {}),
+        "Unavailable module",
+        404,
+    )
+    return "record:" + domain + ":" + entity, domains[domain]["entities"][entity]
+
+
 @app.get("/api/records/{domain}/{entity}")
-def records(domain:str,entity:str,s=S):
-    kind,_=entity_info(s,domain,entity)
+def records(domain: str, entity: str, s=S):
+    kind, _ = entity_info(s, domain, entity)
     return s.all(kind)
+
+
 @app.post("/api/records/{domain}/{entity}")
-def edit(domain:str,entity:str,d:dict,s=S):
-    profile=s.profile(True)
-    kind,fields=entity_info(s,domain,entity)
-    data=d["values"]
-    require(set(data)==set(fields) and all(isinstance(v,str) for v in data.values()) and any(data.values()),"Enter valid record fields")
-    id=d.get("id")
+def edit(domain: str, entity: str, d: dict, s=S):
+    profile = s.profile(True)
+    kind, fields = entity_info(s, domain, entity)
+    data = d["values"]
+    require(
+        set(data) == set(fields)
+        and all(isinstance(v, str) for v in data.values())
+        and any(data.values()),
+        "Enter valid record fields",
+    )
+    id = d.get("id")
     if not id:
-        require(usage(s)<limits[profile["plan"]],"Plan record limit exceeded")
-    obj=s.get(kind,id,True) if id else {}
-    id=s.save(kind,dict(obj,values=data,edited=True),id)
-    s.save("activity",dict(action="Save "+entity,record=id))
+        require(usage(s) < limits[profile["plan"]], "Plan record limit exceeded")
+    obj = s.get(kind, id, True) if id else {}
+    id = s.save(kind, dict(obj, values=data, edited=True), id)
+    s.save("activity", dict(action="Save " + entity, record=id))
     return dict(id=id)
+
+
 def usage(s):
-    return sum(r["count"] for r in s.all("run"))+sum(1 for domain in s.profile()["modules"] for entity in domains[domain]["entities"] for o in s.all("record:"+domain+":"+entity) if not o.get("run"))
+    return sum(r["count"] for r in s.all("run")) + sum(
+        1
+        for domain in s.profile()["modules"]
+        for entity in domains[domain]["entities"]
+        for o in s.all("record:" + domain + ":" + entity)
+        if not o.get("run")
+    )
+
+
 @app.post("/api/merge")
-def merge(d:dict,s=S):
+def merge(d: dict, s=S):
     s.profile(True)
-    kind,_=entity_info(s,"crm","customers")
-    require(d["keep"]!=d["other"] and d.get("approved") is True)
-    a,b=[s.get(kind,d[k],True) for k in ["keep","other"]]
-    require(a["values"]["email"].strip() and a["values"]["email"].strip().lower()==b["values"]["email"].strip().lower(),"Emails must match")
-    s.save("activity",dict(action="Merge customers",before=[a,b]))
-    a["values"]={k:v or b["values"][k] for k,v in a["values"].items()}
-    a["edited"]=True
-    s.save(kind,a,d["keep"])
-    s.c.execute(objects.delete().where(s.scope(kind),objects.c.id==d["other"]))
-    return {"merged":True}
+    kind, _ = entity_info(s, "crm", "customers")
+    require(d["keep"] != d["other"] and d.get("approved") is True)
+    a, b = [s.get(kind, d[k], True) for k in ["keep", "other"]]
+    require(
+        a["values"]["email"].strip()
+        and a["values"]["email"].strip().lower()
+        == b["values"]["email"].strip().lower(),
+        "Emails must match",
+    )
+    s.save("activity", dict(action="Merge customers", before=[a, b]))
+    a["values"] = {k: v or b["values"][k] for k, v in a["values"].items()}
+    a["edited"] = True
+    s.save(kind, a, d["keep"])
+    s.c.execute(objects.delete().where(s.scope(kind), objects.c.id == d["other"]))
+    return {"merged": True}
+
+
 @app.get("/api/metrics")
 def metrics(s=S):
     import gateway
-    calls=s.all("call")
-    providers=[]
-    for name in gateway.providers:
-        group=[x for x in calls if x["provider"]==name]
-        n=len(group)
-        providers.append(dict(provider=name,configured=gateway.ready(name,"Balanced"),calls=n,success=f'{100*sum(x["status"]=="ok" for x in group)/n:.1f}%' if n else "—",tokens=sum(x["tokens"] for x in group),avg_ms=round(sum(x["ms"] for x in group)/n) if n else "—",fallbacks=sum(x["fallback"] for x in group)))
-    return dict(providers=providers,calls=calls[:100],limits=limits,used=usage(s),plan=s.profile()["plan"])
-@app.post("/api/plan")
-def plan(d:dict,s=S):
-    p=s.profile(True)
-    require(d.get("plan") in limits and limits[d["plan"]]>=usage(s),"Plan too small for current records")
-    s.save("profile",dict(p,plan=d["plan"]),s.company)
-    return metrics(s)
-@app.get("/api/sample/{domain}/{entity}")
-def sample(domain:str,entity:str,s=S):
-    require(entity in catalog(s).get(domain,{}))
-    return Response((Path("domains")/domain/(entity+".csv")).read_bytes(),media_type="text/csv")
 
+    calls = s.all("call")
+    providers = []
+    for name in gateway.providers:
+        group = [x for x in calls if x["provider"] == name]
+        n = len(group)
+        providers.append(
+            dict(
+                provider=name,
+                configured=gateway.ready(name, "Balanced"),
+                calls=n,
+                success=f"{100 * sum(x['status'] == 'ok' for x in group) / n:.1f}%"
+                if n
+                else "—",
+                tokens=sum(x["tokens"] for x in group),
+                avg_ms=round(sum(x["ms"] for x in group) / n) if n else "—",
+                fallbacks=sum(x["fallback"] for x in group),
+            )
+        )
+    return dict(
+        providers=providers,
+        calls=calls[:100],
+        limits=limits,
+        used=usage(s),
+        plan=s.profile()["plan"],
+    )
+
+
+@app.post("/api/plan")
+def plan(d: dict, s=S):
+    p = s.profile(True)
+    require(
+        d.get("plan") in limits and limits[d["plan"]] >= usage(s),
+        "Plan too small for current records",
+    )
+    s.save("profile", dict(p, plan=d["plan"]), s.company)
+    return metrics(s)
+
+
+@app.get("/api/sample/{domain}/{entity}")
+def sample(domain: str, entity: str, s=S):
+    require(entity in catalog(s).get(domain, {}))
+    return Response(
+        (Path("domains") / domain / (entity + ".csv")).read_bytes(),
+        media_type="text/csv",
+    )
