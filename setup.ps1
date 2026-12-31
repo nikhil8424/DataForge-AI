@@ -5,7 +5,7 @@ if (!(Select-String '^DB_PASSWORD=' .env)){ Add-Content .env ("`nDB_PASSWORD="+[
 docker compose up -d --wait
 if($LASTEXITCODE){throw "Database startup failed"}
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 if($LASTEXITCODE){throw "Backend install failed"}
 npm.cmd ci
 if($LASTEXITCODE){throw "Frontend install failed"}

@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, Circle, CloudUpload, Sparkles } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "./button";
-import { count, label } from "./format";
+import { count, label, maxMB } from "./format";
 import { Runs } from "./runs";
 
 function Bars({ data }: { data: [string, number][] }) {
@@ -29,7 +29,7 @@ export function Overview({ runs, loaded, open, go, trySample }: any) {
   if (!loaded) return <section className="glass panel skeleton" role="status">Loading your workspace…</section>;
   if (!applied.length) {
     const steps = [
-      [runs.length > 0, "Import a file", "CSV or Excel, up to 10 MB."],
+      [runs.length > 0, "Import a file", `CSV or Excel, up to ${maxMB} MB.`],
       [analyzed.length > 0, "Match the columns", "Tell the app what each column means."],
       [false, "Approve the fixes", "Then your clean data is ready to use."],
     ] as const;

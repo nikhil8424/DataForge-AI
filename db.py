@@ -3,12 +3,21 @@ from dotenv import load_dotenv
 from sqlalchemy import *
 
 load_dotenv()
+online = bool(os.getenv("VERCEL"))
+hosted = os.getenv("DATABASE_URL", "")
+if online and not hosted:
+    raise RuntimeError("Set DATABASE_URL for the hosted app.")
+if hosted:
+    hosted = "postgresql+psycopg://" + hosted.split("://", 1)[1]
 engine = create_engine(
     os.getenv("TEST_DB")
+    or hosted
     or "postgresql+psycopg://postgres:"
     + os.getenv("DB_PASSWORD", "")
     + "@127.0.0.1:55432/postgres",
     pool_pre_ping=True,
+    # A hosted connection pooler does not keep prepared statements.
+    **(dict(connect_args={"prepare_threshold": None}, pool_recycle=240) if hosted else {}),
 )
 meta = MetaData()
 users = Table(

@@ -1,5 +1,4 @@
 fastapi
-uvicorn
 sqlalchemy
 alembic
 psycopg[binary]
@@ -8,11 +7,8 @@ openpyxl
 xlrd
 duckdb
 rapidfuzz
-scikit-learn
 langgraph
 openai
 python-dotenv
 python-multipart
-pytest
-httpx
 sqlglot

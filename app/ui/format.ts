@@ -1,3 +1,6 @@
+// The hosted version accepts smaller uploads and has no Docker for Python scripts.
+export const online = process.env.NEXT_PUBLIC_ONLINE === "1";
+export const maxMB = online ? 4 : 10;
 export const title = (x: string) => x === "sku" ? "SKU" : x.replaceAll("_", " ").replace(/^./, (a) => a.toUpperCase());
 export const label = (x: string) =>
   ({ commerce: "E-commerce", crm: "CRM", supply: "Supply chain" } as Record<string, string>)[x] || title(x);

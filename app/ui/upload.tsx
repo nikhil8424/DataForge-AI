@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CloudUpload, FileSpreadsheet } from "lucide-react";
 import { Button } from "./button";
-import { label, title } from "./format";
+import { label, maxMB, title } from "./format";
 const modes = [
   ["Rules only", "No AI. Fixes prices, units, dates and known spellings.", 0],
   ["Fast", "AI helps match columns and spot unclear values.", 8],
@@ -13,7 +13,9 @@ export function Upload({ catalog, send, first }: any) {
     [entity, setEntity] = useState(""),
     [mode, setMode] = useState("Rules only"),
     [file, setFile] = useState(""),
-    [over, setOver] = useState(false);
+    [over, setOver] = useState(false),
+    [big, setBig] = useState(false);
+  const pick = (f?: File) => { setFile(f?.name || ""); setBig(!!f && f.size > maxMB * 1e6); };
   const entities = Object.keys(catalog[domain] || {});
   const about = modes.find((m) => m[0] === mode)!;
   return (
@@ -34,14 +36,15 @@ export function Upload({ catalog, send, first }: any) {
             const input = e.currentTarget.querySelector("input")!;
             if (!e.dataTransfer.files.length) return;
             input.files = e.dataTransfer.files;
-            setFile(e.dataTransfer.files[0].name);
+            pick(e.dataTransfer.files[0]);
           }}
         >
           {file ? <FileSpreadsheet /> : <CloudUpload />}
           <b>{file || "Drop your file here, or choose one"}</b>
-          <small>{file ? "Choose a different file" : "CSV or Excel, up to 10 MB and 100 columns"}</small>
-          <input type="file" required name="file" className="sr-only" accept=".csv,.xlsx,.xls" onChange={(e) => setFile(e.target.files?.[0]?.name || "")} />
+          <small>{file ? "Choose a different file" : `CSV or Excel, up to ${maxMB} MB and 100 columns`}</small>
+          <input type="file" required name="file" className="sr-only" accept=".csv,.xlsx,.xls" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
+        {big && <p className="error" role="alert">This file is over {maxMB} MB. Split it into smaller files.</p>}
         <div className="two fields">
           <label>Business area
             <select name="domain" value={domain} onChange={(e) => { setDomain(e.target.value); setEntity(""); }}>
@@ -62,7 +65,7 @@ export function Upload({ catalog, send, first }: any) {
         </label>
         <div className="row spread">
           <a download={(entity || entities[0]) + ".csv"} href={"/api/sample/" + domain + "/" + (entity || entities[0])}>Download an example layout</a>
-          <Button disabled={!file}>Upload and profile</Button>
+          <Button disabled={!file || big}>Upload and profile</Button>
         </div>
       </form>
     </section>

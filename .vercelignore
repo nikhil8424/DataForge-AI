@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+node_modules
+.next
+*.log
+test-results
+samples
+browser
+test_*.py
+__pycache__
+.live-*

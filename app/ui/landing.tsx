@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, Boxes, Check, Contact, FileCode2, History, ShieldCheck, ShoppingBag, Undo2, UserCheck, Users } from "lucide-react";
+import { maxMB } from "./format";
 import { Brand } from "./brand";
 import { Button } from "./button";
 import { Lens } from "./lens";
@@ -27,7 +28,7 @@ const faq = [
   ["Will AI change my data without asking?", "No. AI only suggests. Prices, merges and script changes each need their own approval, and you can undo the whole import."],
   ["What does the AI see?", "Emails, phone numbers and customer names are masked first. Product names, categories, cities and numbers are sent so they can be checked. The masking can miss details in unusual columns, so use sample data in this demo."],
   ["What happens when the answer isn’t in the file?", "It is marked “needs review”. A missing phone number stays missing until you fill it in."],
-  ["Which files can I use?", "CSV and Excel files up to 10 MB and 100 columns."],
+  ["Which files can I use?", `CSV and Excel files up to ${maxMB} MB and 100 columns.`],
   ["Can I use it without AI?", "Yes. “Rules only” mode fixes prices, units, dates and known spellings without making any AI calls."],
 ];
 export function Landing() {
@@ -85,7 +86,7 @@ export function Landing() {
           <div className="control-grid">
             <p><UserCheck /><b>Approval on every change</b>Money and merges are always approved one by one.</p>
             <p><Undo2 /><b>Undo a whole import</b>Go back to the review as if it never ran.</p>
-            <p><FileCode2 /><b>Scripts tested on a copy</b>Python and SQL run in a sandbox with no internet.</p>
+            <p><FileCode2 /><b>Scripts tested on a copy</b>Scripts run on a copy of your file, with no internet.</p>
             <p><History /><b>A record of who did what</b>Every approval, import and rollback is logged.</p>
             <p><ShieldCheck /><b>Personal details masked</b>Contact details are hidden before AI is used.</p>
             <p><Users /><b>One workspace for the team</b>Invite people with a private link.</p>

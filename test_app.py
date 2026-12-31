@@ -259,3 +259,22 @@ def test_reporting_and_many():
     assert r["id"] == k and len(r["issues"]) == 1000
     assert a.get("/api/report/" + k).json()["found"] == 1000
     assert client().get("/api/report/" + k).status_code == 404
+
+
+def test_hosted_job_that_was_cut_off_can_be_resumed(monkeypatch):
+    import time
+    from jobs import expire
+
+    run = dict(status="Queued", beat=time.time() - 400)
+
+    class Fake:
+        def get(self, *a):
+            return run
+
+        def save(self, *a):
+            pass
+
+    assert expire(Fake(), "x", dict(run))["status"] == "Queued"
+    monkeypatch.setenv("VERCEL", "1")
+    assert expire(Fake(), "x", dict(run, beat=time.time()))["status"] == "Queued"
+    assert expire(Fake(), "x", dict(run))["status"] == "Paused"

@@ -5,7 +5,7 @@ import { Log, Monitor, Plans, Settings, Team } from "./account";
 import { Brand } from "./brand";
 import { Button } from "./button";
 import { ConfirmHost } from "./dialog";
-import { label } from "./format";
+import { label, online } from "./format";
 import { useLiquid } from "./liquid";
 import { Overview } from "./overview";
 import { Records } from "./records";
@@ -183,7 +183,7 @@ export default function Workspace({ user, setUser, api, logout }: any) {
           {page === "studio" && loaded && (
             <section className="glass panel">
               <h2>Clean a whole file with a script</h2>
-              <p>Open a file that is ready to review. Script Studio is below its findings. Write SQL or Python, or ask AI to write it, then test it on a copy.</p>
+              <p>Open a file that is ready to review. Script Studio is below its findings. Write {online ? "SQL" : "SQL or Python"}, or ask AI to write it, then test it on a copy.</p>
               <Runs runs={scripts} open={open} empty="No file is ready for a script. Import one and match its columns first." />
             </section>
           )}

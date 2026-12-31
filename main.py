@@ -232,7 +232,9 @@ def auth(
             email=email,
         )
     )
-    res.set_cookie("sid", token, httponly=True, samesite="strict", max_age=86400)
+    res.set_cookie(
+        "sid", token, httponly=True, samesite="strict", max_age=86400, secure=online
+    )
     return Store(c, company, email, role).me()
 
 
@@ -310,7 +312,7 @@ def runs(s=S):
 
 @app.get("/api/run/{id}")
 def detail(id: str, s=S):
-    r = s.get("run", id)
+    r = expire(s, id, s.get("run", id))
     preview_rows = (
         s.get("version:" + id, r["version"])["rows"]
         if r["status"] == "Applied"
@@ -391,13 +393,13 @@ from privacy import unsafe
 from fastapi import BackgroundTasks
 
 
-from jobs import JobStore, recover
+from jobs import JobStore, expire, recover
 
 
 def queue(s, r, id, job, tasks):
     if r["status"] not in ["Paused", "Queued"]:
         r["completed"] = []
-    r.update(status="Queued", job=job, error="", progress="Preparing analysis")
+    r.update(status="Queued", job=job, error="", progress="Preparing analysis", beat=time.time())
     tasks.add_task(JobStore(s.company, id).work)
 
 
