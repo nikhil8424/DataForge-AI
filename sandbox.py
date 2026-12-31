@@ -6,35 +6,21 @@ from gateway import decide
 from engine import masked
 
 
-def generate(s, r, name):
-    task = "Return one decision with complete code as value, no markdown. " + (
-        "Define clean(rows) returning list of string dictionaries with same order, keys and count. Python standard library."
-        if r["language"] == "Python"
-        else "Single DuckDB SELECT from data preserving columns and order. Only trim, lower, upper, replace and arithmetic functions."
-    )
-    payload = dict(
-        task=task,
-        schema=r["fields"],
-        instruction=masked(r.get("request", "")),
-        issues=[
-            dict(field=x["field"], reason=x["reason"].split(" · ")[0])
-            for x in r["issues"][:20]
-        ],
-    )
-    if name == "Code Reviewer":
-        payload["draft"] = r["script"]
-    answers = decide(s, name, payload, r["mode"])
-    if not answers:
-        raise ValueError()
-    r["script"] = answers[0].value
-
+def generate(s,r,name):
+    from privacy import protect
+    contract=("Define clean(rows) in Python. rows is a list of dict[str,str]. Return list of dict[str,str]. Convert all numeric results to strings with str(). Python stdlib only, no input/output. Preserve blanks. No extra code outside function except imports." if r["language"]=="Python" else "One DuckDB SELECT FROM data. Explicitly return all columns with identical names and order. No subqueries, joins, files, CTEs, star exclude or ordering. Use only trim, lower, upper, regexp_replace, coalesce, cast, replace, case, arithmetic. Expressions must return VARCHAR strings. Preserve blanks.")
+    payload=dict(contract=contract+" Keep row count, order and schema. Never change identifiers or fill missing cells.",schema=r["fields"],instruction=protect(r.get("request",""),"instruction")[0],examples=[{"field":x["field"],"from":x["old"],"to":x["new"]} for x in r["issues"] if x["field"] in ("price","amount","quantity") and x["new"] and re.fullmatch(r"[₹\d\s.,A-Za-z+-]+",x["old"])][:10])
+    if name=="Code Reviewer":payload["draft"]=r["script"]
+    if r.get("repair"):payload.update(error=r["repair"],draft=r["script"])
+    answer=decide(s,name,payload,r["mode"])[0]
+    r["script"]=re.sub(r"^\x60{3}(?:sql|python)?\s*|\s*\x60{3}$","",answer.value.strip(),flags=re.I)
 
 def sql(code, rows):
     q = sqlglot.parse(code, read="duckdb")
     if len(q) != 1 or not isinstance(q[0], exp.Select):
         raise ValueError()
     allowed = {
-        "select",
+        "regexp_replace","regexpreplace","coalesce","cast","trycast","datatype","datatypeparam","round","abs","concat","length","substring","nullif","is","like","star","if","select",
         "from",
         "table",
         "identifier",
@@ -66,8 +52,8 @@ def sql(code, rows):
         "boolean",
         "neg",
     }
-    if any(n.key not in allowed for n in q[0].walk()):
-        raise ValueError()
+    for node in q[0].walk():
+        if node.key not in allowed:raise ValueError("Unsupported SQL operation: "+node.key)
     if [x.name for x in q[0].find_all(exp.Table)] != ["data"]:
         raise ValueError()
     with duckdb.connect(
@@ -139,7 +125,7 @@ def python(code, rows):
     import threading
 
     proc = subprocess.Popen(
-        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
     )
 
     def feed():
@@ -162,7 +148,7 @@ def python(code, rows):
             kill()
             raise ValueError()
         if proc.wait(timeout=16):
-            raise ValueError()
+            raise ValueError(data.decode(errors="replace").strip().splitlines()[-1][:250] if data else "Python exceeded its time or resource limit.")
         return json.loads(data)
     finally:
         timer.cancel()
@@ -178,8 +164,8 @@ def preview(r, lang, code):
         if a.keys() != b.keys():
             raise ValueError()
         for k, v in b.items():
-            if not isinstance(v, str):
-                raise ValueError()
+            if isinstance(v,(int,float)) and not isinstance(v,bool):v=str(v)
+            if not isinstance(v,str):raise ValueError("Each output value must be text.")
             if v != a[k]:
                 if not a[k].strip() or not v.strip():
                     raise ValueError()
@@ -197,3 +183,26 @@ def preview(r, lang, code):
                     )
                 )
     return changes
+
+
+def install_preview(r,diff):
+    r["issues"]=[x for x in r["issues"] if x["reason"]!="Script preview"]+diff
+    r.update(preview=len(diff),affected=len({x["row"] for x in diff}),found=len(r["issues"]))
+
+def check_generated(s,r):
+    for attempt in range(2):
+        try:
+            install_preview(r,preview(r,r["language"],r["script"]))
+            r.pop("repair",None)
+            return
+        except RuntimeError as e:
+            r["error"]=str(e)
+            return
+        except Exception as e:
+            msg=str(e).splitlines()[0][:250] if str(e) else "Invalid output shape, modified blank or unsupported statement."
+            r["error"]=msg
+            if attempt or r.get("repair"):return
+            r["repair"]=type(e).__name__+" Check output strings, schema, row count and allowed functions."
+            if hasattr(s,"progress"):s.progress("Repairing the script once")
+            generate(s,r,"Code Generator")
+            r["error"]="First test failed: "+msg+". Retested the repair."

@@ -73,12 +73,4 @@ def mapped(rows, m, fields):
     return [{f: r.get(rev.get(f), "") for f in fields} for r in rows]
 
 
-def safe_header(h):
-    return (
-        h.lower()
-        if re.fullmatch(
-            r"(?i)(?:product|name|item|id|number|unit|cost|price|qty|category|email|phone|address|city|supplier|code|stock|order|quantity|amount|sku|customer|full|mail|mrp|[ _-])+",
-            h,
-        )
-        else "unknown"
-    )
+from privacy import safe_header

@@ -318,7 +318,7 @@ export default function Workspace({ user, api, logout }: any) {
                   {run.status === "Applied"
                     ? "Clean version"
                     : "Source preview"}{" "}
-                  · {run.count} rows · {run.status} · {run.mode} ·{" "}
+                  · {run.count} rows · {run.status} · {run.mode} {run.reviewer} ·{" "}
                   <a download={run.name} href={"/api/original/" + run.id}>
                     Original file
                   </a>

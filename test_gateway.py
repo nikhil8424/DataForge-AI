@@ -34,3 +34,13 @@ def test_fenced(monkeypatch):
         return N(model="mock",usage=None,choices=[N(message=N(content=raw))])
     monkeypatch.setattr(g,"client",lambda p:N(chat=N(completions=N(create=create))))
     assert g.decide(N(all=lambda k:[],save=lambda *args:None),"Schema",{},"Fast")[0].value=="12"
+
+def test_same_provider(monkeypatch):
+    replies=[]
+    def fake(store,agent,payload,mode,*args):
+        replies.append(payload)
+        return g.Answer(decisions=[]),"gemini"
+    monkeypatch.setattr(g,"ask",fake)
+    monkeypatch.setattr(g,"ready",lambda p,m:p=="gemini")
+    g.decide(N(),"Schema",{},"High Accuracy")
+    assert "same-provider review" in replies[-1]["task"]

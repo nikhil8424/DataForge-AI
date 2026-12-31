@@ -28,6 +28,9 @@ class JobStore:
             if r["status"]!="Queued":return
             try:
                 run_graph(self,r,r["job"])
+                if r["job"]=="script":
+                    from sandbox import check_generated
+                    check_generated(self,r)
                 r.update(status="Mapping" if r["job"]=="schema" else "Review")
             except Paused as e:r.update(status="Paused",error=str(e))
             except Exception as e:
@@ -37,6 +40,8 @@ class JobStore:
             with lock:active.discard(self.id)
 def recover():
     from main import engine,objects
+    import os
+    if os.getenv("OMNI_DISABLE_LIVE")=="1":return
     with engine.begin() as c:
         pending=c.execute(select(objects.c.company,objects.c.id).where(objects.c.kind=="run",objects.c.body["status"].as_string()=="Queued")).all()
     for company,id in pending:pool.submit(JobStore(company,id).work)

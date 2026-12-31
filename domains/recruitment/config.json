@@ -28,11 +28,15 @@
   "vocabulary": {
     "product": [
       "product name",
-      "item"
+      "item",
+      "item name",
+      "product title"
     ],
     "price": [
       "unit price",
-      "mrp"
+      "mrp",
+      "cost",
+      "selling price"
     ],
     "email": [
       "email address",
@@ -46,6 +50,23 @@
     ],
     "sku": [
       "product id"
+    ],
+    "category": [
+      "type",
+      "product type"
+    ],
+    "supplier": [
+      "vendor",
+      "vendor name"
+    ],
+    "order": [
+      "po number",
+      "order number",
+      "purchase order"
+    ],
+    "city": [
+      "town",
+      "municipality"
     ]
   }
 }

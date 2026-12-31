@@ -347,7 +347,7 @@ def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
             score=quality(rows, issues),
             status="Review",
         )
-        if r["mode"] != "Rules only" and issues:
+        if r["mode"] != "Rules only" :
             queue(s, r, id, "analyze", tasks)
     elif action == "decide" and status == "Review":
         for k, v in d.items():
@@ -403,6 +403,7 @@ def advanced(s, r, id, action, d, tasks):
                     r["mode"] != "Rules only",
                     "Select an AI mode when importing to generate scripts",
                 )
+                r.pop("repair",None)
                 queue(s, r, id, "script", tasks)
             else:
                 r["script"] = d["script"]
@@ -410,15 +411,11 @@ def advanced(s, r, id, action, d, tasks):
                     diff = preview(r, r["language"], r["script"])
                 except RuntimeError as e:
                     raise HTTPException(503, str(e))
-                except Exception:
-                    raise HTTPException(
-                        400,
-                        "Test failed. Preserve rows, fields and nonempty values. Use a supported SELECT or clean(rows).",
-                    )
-                r["issues"] = [
-                    x for x in r["issues"] if x["reason"] != "Script preview"
-                ] + diff
-                r.update(preview=len(diff), found=len(r["issues"]))
+                except Exception as e:
+                    raise HTTPException(400,str(e)[:300] or "Invalid result. Preserve columns, rows and blanks.")
+                from sandbox import install_preview
+                install_preview(r,diff)
+                r["error"]=""
         elif action == "apply":
             import copy
 
