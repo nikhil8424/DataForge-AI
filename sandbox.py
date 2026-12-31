@@ -123,13 +123,18 @@ def sql(code, rows):
     ) as db:
         db.register("data", pd.DataFrame(rows))
         db.execute("SET lock_configuration=true")
-        return (
+        records = (
             db.execute(q[0].sql(dialect="duckdb"))
             .df()
             .fillna("")
             .astype(str)
             .to_dict("records")
         )
+        for row in records:
+            for field in ("price", "quantity", "amount", "capacity", "stock", "value"):
+                if field in row and re.fullmatch(r"[+-]?\d+\.0+", row[field]):
+                    row[field] = row[field].split(".")[0]
+        return records
 
 
 def python(code, rows):
@@ -231,6 +236,22 @@ def preview(r, lang, code):
                 v = str(v)
             if not isinstance(v, str):
                 raise ValueError("Each output value must be text.")
+            if lang == "SQL" and k in {
+                "price",
+                "amount",
+                "stock",
+                "quantity",
+                "capacity",
+                "value",
+            }:
+                from decimal import Decimal
+
+                if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", v):
+                    v = format(Decimal(v).normalize(), "f")
+                    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", a[k]) and Decimal(
+                        a[k]
+                    ) == Decimal(v):
+                        continue
             ensure_safe(v)
             if v != a[k]:
                 if not a[k].strip() or not v.strip():

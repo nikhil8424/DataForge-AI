@@ -4,7 +4,7 @@ from langgraph.graph import StateGraph, START, END
 from decimal import Decimal
 
 
-from rules import detect
+from rules import detect, phone_key, canonical_city
 from privacy import masked, protect, restore, personal, unsafe
 from collections import defaultdict, Counter
 
@@ -68,29 +68,33 @@ def enrich(s, r, agent):
                 val, tokens = protect(old, f, names)
                 groups[(f, val)].append((i, tokens))
     elif agent == "Anomaly":
-        for f in domains[r["domain"]]["rules"]["positive"]:
-            pairs = []
-            for i, row in enumerate(rows):
-                item = known.get((i, f), {})
-                raw = item.get("new") or row.get(f, "")
-                try:
-                    v = float(raw)
-                except ValueError:
-                    continue
-                if abs(v) < 1e15:
-                    pairs.append((i, v))
-            if len(pairs) < 3:
+        for x in r["issues"]:
+            if x.get("type") != "Anomaly":
                 continue
-            series = pd.Series([v for i, v in pairs])
-            mid = float(series.median())
+            f = x["field"]
+            from rules import number
+
+            rules = domains[r["domain"]]["rules"]
+            group = (
+                rows[x["row"]].get("category", "").strip().casefold()
+                if f == "price"
+                else ""
+            )
+            values = [
+                float(v)
+                for row in rows
+                if (f != "price" or row.get("category", "").strip().casefold() == group)
+                and (v := number(row.get(f, ""), f, rules)) is not None
+            ]
+            if not values:
+                continue
+            series = pd.Series(values)
             q1, q3 = map(float, series.quantile([0.25, 0.75]))
-            for i, v in pairs:
-                if (
-                    v > q3 + 1.5 * (q3 - q1)
-                    or v < q1 - 1.5 * (q3 - q1)
-                    or (mid > 0 and v >= 3 * mid)
-                ):
-                    groups[(f, v, mid, q1, q3)].append((i, {}))
+            value = number(x["old"], f, rules)
+            if value is not None:
+                groups[(f, float(value), float(series.median()), q1, q3)].append(
+                    (x["row"], {})
+                )
     elif agent == "Duplicate Matching":
         for x in r["issues"]:
             if x["merge"] is None:
@@ -100,17 +104,26 @@ def enrich(s, r, agent):
                 (
                     x["field"],
                     round(fuzz.ratio(a.get("name", ""), b.get("name", ""))),
-                    bool(a.get("email")) and a.get("email") == b.get("email"),
-                    bool(a.get("phone")) and a.get("phone") == b.get("phone"),
+                    bool(a.get("email"))
+                    and a.get("email", "").strip().casefold()
+                    == b.get("email", "").strip().casefold(),
+                    bool(phone_key(a.get("phone", "")))
+                    and phone_key(a.get("phone", "")) == phone_key(b.get("phone", "")),
                 )
             ].append((x["row"], {}))
     elif agent == "Fix Planner":
         if r["mode"] != "High Accuracy":
             return
         for x in r["issues"]:
-            if x["field"] in domains[r["domain"]]["rules"]["private"] or personal.search(x["field"]):continue
+            if x["field"] in domains[r["domain"]]["rules"][
+                "private"
+            ] or personal.search(x["field"]):
+                continue
             if x.get("type") == "Text" and x["field"] != "address":
-                if any(unsafe(protect(x[z],x["field"],names)[0]) for z in ("old","new")):continue
+                if any(
+                    unsafe(protect(x[z], x["field"], names)[0]) for z in ("old", "new")
+                ):
+                    continue
                 groups[
                     (
                         x["field"],
@@ -135,7 +148,8 @@ def enrich(s, r, agent):
         for d in decide(s, agent, dict(values=data), r["mode"]):
             if not d.key.isdigit() or int(d.key) >= len(batch):
                 continue
-            if unsafe(d.reason):continue
+            if unsafe(d.reason):
+                continue
             k = batch[int(d.key)]
             f = k[0]
             for i, tokens in groups[k]:
@@ -143,6 +157,16 @@ def enrich(s, r, agent):
                 old = rows[i][f]
                 if agent in ["Semantic Cleaning", "Fix Planner"]:
                     new = restore(d.value, tokens)
+                    if f == "city":
+                        canonical = canonical_city(old, domains[r["domain"]]["rules"])
+                        if new.casefold() != canonical.casefold():
+                            continue
+                        if (
+                            canonical != old.strip()
+                            or canonical.casefold()
+                            in domains[r["domain"]]["rules"]["aliases"]["city"]
+                        ):
+                            new = canonical
                     if (
                         not new.strip()
                         or new == old
@@ -179,7 +203,11 @@ def enrich(s, r, agent):
                         )
                         known[i, f] = x
                         r["issues"].append(x)
-                    x["reason"] += " · " + d.reason
+                    if (
+                        agent != "Duplicate Matching"
+                        or x.get("type") != "Possible duplicate"
+                    ):
+                        x["reason"] += " · " + d.reason
 
 
 def run_graph(s, r, job):

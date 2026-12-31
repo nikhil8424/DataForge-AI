@@ -11,17 +11,17 @@ def reserve(p, minute, day):
     now = time.time()
     with engine.begin() as c:
         c.execute(text("SELECT pg_advisory_xact_lock(741202)"))
-        c.execute(text("DELETE FROM provider_requests WHERE at<:t"), {"t": now - 86400})
+
         recent = c.execute(
             text(
-                "SELECT at,status FROM provider_requests WHERE provider=:p ORDER BY at DESC"
+                "SELECT at,status FROM provider_requests WHERE provider=:p AND at>=:start AND status!='skipped' ORDER BY at DESC"
             ),
-            {"p": p},
+            {"p": p, "start": now - 86400},
         ).all()
         if len(recent) >= day:
             return None
-        if len(recent) >= 3 and all(
-            x.status == "failed" and now - x.at < 180 for x in recent[:3]
+        if len(recent) >= 4 and all(
+            x.status == "failed" and now - x.at < 180 for x in recent[:4]
         ):
             return None
         if len(recent) >= minute and now - recent[minute - 1].at < 60:

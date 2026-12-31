@@ -358,10 +358,13 @@ def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
             "Choose a distinct target for each mapped column",
         )
         rows = mapped(r["rows"], m, r["fields"])
-        issues = detect(rows, domains[r["domain"]])
+        issues = detect(rows, domains[r["domain"]], r["entity"])
         prior = {
             (x["field"], x["old"]): x["new"]
-            for x in reversed(s.all("approved:" + r["entity"])) if not unsafe(x["new"]) and x["field"] not in domains[r["domain"]]["rules"]["private"]
+            for x in reversed(s.all("approved:" + r["entity"]))
+            if x["field"] != "city"
+            and not unsafe(x["new"])
+            and x["field"] not in domains[r["domain"]]["rules"]["private"]
         }
         for i in issues:
             if (i["field"], i["old"]) in prior and i["old"] and not i["sensitive"]:
@@ -392,7 +395,7 @@ def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
                     and v["new"] == item["new"]
                 )
             if v["decision"] == "Approved":
-                require(not unsafe(v["new"]),"A privacy marker cannot be approved.")
+                require(not unsafe(v["new"]), "A privacy marker cannot be approved.")
                 require(
                     str(v["new"]).strip() or item["merge"] is not None,
                     "Provide a verified replacement first",
@@ -465,7 +468,10 @@ def advanced(s, r, id, action, d, tasks):
             for x in r["issues"]:
                 if x["decision"] != "Approved":
                     continue
-                require(not unsafe(x["new"]),"Unsafe saved approval. Review this change first.")
+                require(
+                    not unsafe(x["new"]),
+                    "Unsafe saved approval. Review this change first.",
+                )
                 i, f = x["row"], x["field"]
                 require(
                     (i, f) not in changed, "Two approved changes target the same field"
@@ -473,7 +479,11 @@ def advanced(s, r, id, action, d, tasks):
                 changed.add((i, f))
                 if x["merge"] is None:
                     rows[i][f] = x["new"]
-                    if x["old"].strip() and not x["sensitive"] and f not in domains[r["domain"]]["rules"]["private"]:
+                    if (
+                        x["old"].strip()
+                        and not x["sensitive"]
+                        and f not in domains[r["domain"]]["rules"]["private"]
+                    ):
                         s.save("approved:" + r["entity"], x)
             for x in r["issues"]:
                 if x["decision"] == "Approved" and x["merge"] is not None:
@@ -484,8 +494,11 @@ def advanced(s, r, id, action, d, tasks):
                             dest[k] = src[k]
                     merged.add(x["row"])
             rows = [v for i, v in enumerate(rows) if i not in merged]
-            require(not any(unsafe(v) for row in rows for v in row.values()),"Unresolved privacy marker. Review the affected data.")
-            left = detect(rows, domains[r["domain"]])
+            require(
+                not any(unsafe(v) for row in rows for v in row.values()),
+                "Unresolved privacy marker. Review the affected data.",
+            )
+            left = detect(rows, domains[r["domain"]], r["entity"])
             score = quality(rows, left)
             version = s.save(
                 "version:" + id,
@@ -561,7 +574,7 @@ def edit(domain: str, entity: str, d: dict, s=S):
     profile = s.profile(True)
     kind, fields = entity_info(s, domain, entity)
     data = d["values"]
-    require(not unsafe(data),"Privacy markers cannot be saved.")
+    require(not unsafe(data), "Privacy markers cannot be saved.")
     require(
         set(data) <= set(fields)
         and set(fields) - set(data) <= set(domains[domain]["rules"].get("optional", []))
@@ -572,7 +585,7 @@ def edit(domain: str, entity: str, d: dict, s=S):
     old = s.get(kind, d["id"], True)["values"] if d.get("id") else {}
     errors = {
         x["field"]: x["reason"]
-        for x in detect([data], domains[domain])
+        for x in detect([data], domains[domain], entity)
         if x.get("type")
         in ["Invalid number", "Invalid email", "Invalid phone", "Missing"]
         or (x.get("type") == "Date" and not x["new"])
@@ -692,3 +705,10 @@ def report(id: str, s=S):
         media_type="application/json",
         headers={"Content-Disposition": "attachment; filename=quality-report.json"},
     )
+
+
+@app.get("/api/report/{id}/print")
+def print_report(id: str, s=S):
+    from print_report import render
+
+    return render(s.get("run", id), json.loads(report(id, s).body), id)

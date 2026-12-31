@@ -36,12 +36,6 @@
       "phone",
       "address"
     ],
-    "identifiers": [
-      "sku",
-      "shipment",
-      "order",
-      "reference"
-    ],
     "signed": [],
     "mass": [],
     "optional": [
@@ -53,8 +47,15 @@
         "bombay": "Mumbai",
         "calcutta": "Kolkata",
         "madras": "Chennai",
-        "gurgaon": "Gurugram"
+        "gurgaon": "Gurugram",
+        "banglore": "Bengaluru",
+        "bengaluru": "Bengaluru"
       }
+    },
+    "unique_by": {
+      "customers": [],
+      "leads": [],
+      "pipeline": []
     }
   },
   "vocabulary": {

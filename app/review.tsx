@@ -15,7 +15,7 @@ export function Review({run,act}:any){
  },[all,type,field,status])
  const start=Math.min(page*25,Math.max(0,Math.floor((entries.length-1)/25)*25))
  const batch=(xs:any[])=>act("decide",Object.fromEntries(xs.map(x=>[x.i,{decision:"Approved",new:x.new}])))
- const allowed=(x:any)=>!x.sensitive&&x.merge==null&&x.decision==="Pending"&&x.new
+ const allowed=(x:any)=>!(/\[private\]|\[\[P\d+\]\]/i.test(x.new))&&!x.sensitive&&x.merge==null&&x.decision==="Pending"&&x.new
  const high=entries.map((v:any)=>v.x).filter((x:any)=>allowed(x)&&x.confidence>=.9)
  const filter=(key:string,value:string,set:any)=><select aria-label={key} value={value} onChange={e=>{P(0);set(e.target.value)}}><option value="">All {key==="field"?"columns":key==="type"?"types":"statuses"}</option>{Array.from(new Set<string>(all.map((x:any)=>x[key]))).map(v=><option key={v}>{v}</option>)}</select>
  return <section><h2>Review {run.issues.length} findings</h2><p>{run.report}</p>

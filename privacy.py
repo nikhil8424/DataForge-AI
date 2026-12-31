@@ -19,11 +19,24 @@ def protect(value, field="", names=()):
 
     if personal.search(field) or not field:
         return "[private]", {}
-    v = contacts.sub(hide, v)
+    if field in {"product", "category", "company", "supplier"}:
+        v = re.sub(
+            r"[^\s,;<>]+@[^\s,;<>]+|(?:\+?\d[\s().-]*){7,}|(?i:\b(?:mr|mrs|dr|ms)\.\s+[^,;]+|\bcontact\s*:\s*[^,;]+)",
+            hide,
+            v,
+        )
+    else:
+        v = contacts.sub(hide, v)
     for name in names:
         if len(name) > 2:
             v = re.sub(r"(?i)\b" + re.escape(name) + r"\b", hide, v)
     if field == "address":
+        # Protect the whole initial apartment/recipient segment, including lower-case names.
+        v = re.sub(
+            r"(?i)(?:^|(?<=,))\s*(?:flat|unit|house|apt|apartment|plot|door|block|no\.?|#)?\s*\d[\w/-]*(?:\s+[^,;\n]+)?",
+            hide,
+            v,
+        )
         v = re.sub(
             r"(?i)\b(?:flat|unit|house|block|plot|apt|apartment|door|no\.?)?\s*#?\d[\w/-]*\b",
             hide,
@@ -78,9 +91,15 @@ def safe_header(h):
         return "[private]"
     return h[:100]
 
-PLACEHOLDER=re.compile(r"\[\s*private\s*\]|\[\[\s*p\s*\d+\s*\]\]",re.I)
+
+PLACEHOLDER = re.compile(r"\[\s*private\s*\]|\[\[\s*p\s*\d+\s*\]\]", re.I)
+
+
 def unsafe(value):
     return bool(PLACEHOLDER.search(str(value)))
+
+
 def ensure_safe(value):
-    if unsafe(value):raise ValueError("Unresolved privacy marker. Supply a verified value.")
+    if unsafe(value):
+        raise ValueError("Unresolved privacy marker. Supply a verified value.")
     return value

@@ -69,6 +69,41 @@ class EvalStore(JobStore):
         print(message, flush=True)
 
 
+def summarize_cells(expected, found):
+    fixable = {k for k, (_, can) in expected.items() if can}
+    review = set(expected) - fixable
+    suggested = {k for k, v in found.items() if v}
+    return Counter(
+        errors=len(expected),
+        detected=len(found),
+        true_flags=len(set(expected) & set(found)),
+        false_flags=len(set(found) - set(expected)),
+        fixable=len(fixable),
+        unfixable=len(review),
+        review_correct=sum(k in found and not found[k] for k in review),
+        correct=sum(found.get(k) == expected[k][0] for k in fixable),
+        proposed=len(suggested),
+        wrong_fixes=sum(
+            k not in fixable or found[k] != expected[k][0] for k in suggested
+        ),
+    )
+
+
+def metrics(counts):
+    def ratio(a, b):
+        return counts[a] / counts[b] if counts[b] else None
+
+    return dict(
+        mapping_accuracy=ratio("mapped", "columns"),
+        precision=ratio("true_flags", "detected"),
+        recall=ratio("true_flags", "errors"),
+        fixable_accuracy=ratio("correct", "fixable"),
+        review_accuracy=ratio("review_correct", "unfixable"),
+        overall=ratio("correct", "errors"),
+        counts=dict(counts),
+    )
+
+
 if __name__ == "__main__":
     split = "final" if "--final" in sys.argv else "development"
     results = {"set": split, "rules": evaluate(None, "Rules only", split)}

@@ -330,7 +330,7 @@ export default function Workspace({ user, api, logout }: any) {
                     Original file
                   </a>
                 </p>
-                <a download="quality-report.json" href={"/api/report/"+run.id}>Download quality report</a><Table rows={run.rows} />
+                <a target="_blank" rel="noopener" className="mr-4" href={"/api/report/"+run.id+"/print"}>Print / Save as PDF</a><a download="quality-report.json" href={"/api/report/"+run.id}>Download quality report</a><Table rows={run.rows} />
               </section>
               {run.status === "Mapping" && (
                 <section>

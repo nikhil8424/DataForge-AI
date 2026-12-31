@@ -68,3 +68,8 @@ Remove-Item Env:OMNI_REPLAY_SQL
 ```
 
 See [verification notes and limitations](VERIFICATION.md) for the measured results.
+
+
+## Latest regression and evaluation report
+
+See [data-integrity checks, browser tests, and the independent 360-row evaluation](CHECKS.md). This supersedes the earlier benchmark for the current code. Open a run and choose **Print / Save as PDF** to view charts, approved changes and audit events. The original JSON download remains available.
