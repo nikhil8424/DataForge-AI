@@ -17,7 +17,8 @@ class JobStore:
     def all(self,k):return self.invoke('all',k)
     def save(self,*args):return self.invoke('save',*args)
     def progress(self,message):
-        self.r["progress"]=message
+        labels={"Schema":"Matching source columns","Duplicate Matching":"Comparing possible duplicates","Anomaly":"Checking unusual numbers","Semantic Cleaning":"Standardizing labels","Fix Planner":"Reviewing suggested changes","Reporter":"Writing the report","Code Generator":"Drafting a script","Code Reviewer":"Checking the script"}
+        self.r["progress"]=labels.get(message.removeprefix("Running "),message)
         self.save("run",self.r,self.id)
     def work(self):
         with lock:

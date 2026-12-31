@@ -1,3 +1,4 @@
+import {Insights} from "./insights"
 import { useState, useEffect } from "react";
 import { Button } from "./button";
 import { Table } from "./workspace";
@@ -16,7 +17,7 @@ export function Records({ api, domain, schema, task }: any) {
   useEffect(() => {
     select(null);
     set([]);
-    search("");
+
     task(refresh);
   }, [entity]);
   const results = rows.filter((r) =>
@@ -29,7 +30,7 @@ export function Records({ api, domain, schema, task }: any) {
           <Button
             key={k}
             variant={entity === k ? "default" : "outline"}
-            onClick={() => choose(k)}
+            onClick={() => {search("");choose(k)}}
           >
             {k}
           </Button>
@@ -68,6 +69,7 @@ export function Records({ api, domain, schema, task }: any) {
           )}
         />
       </section>
+      <Insights api={api} domain={domain} entity={entity} rows={rows} choose={choose} search={search}/>
       {item && (
         <section>
           <h2>
@@ -115,7 +117,7 @@ export function Records({ api, domain, schema, task }: any) {
                       type="button"
                       onClick={() =>
                         task(async () => {
-                          await api("merge", {
+                          if(!confirm("Merge the matching customer into this record?"))return; await api("merge", {
                             keep: item.id,
                             other: x.id,
                             approved: true,

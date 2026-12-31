@@ -195,3 +195,5 @@ select {
     padding: 15px;
   }
 }
+
+.finding{padding:16px 0;border-bottom:1px solid #dae2ec;overflow-wrap:anywhere}.group{background:#edf1fc;border-radius:10px;margin-top:15px}.finding del{background:#ffede8;color:#943918;padding:8px}.finding input{background:#e5faf1;color:#12553e}.board,.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:14px 0}.board>div,.comparison>div{padding:15px;background:#f2f6fc;overflow-wrap:anywhere;border-radius:10px}.cards{min-width:0}.cards>.scroll{min-width:0}article{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #73abd6} @media(max-width:600px){.finding .line{padding:8px 0}.finding input,.finding del{width:100%}fieldset,form,article,.scroll{max-width:100%;min-width:0}input,select{font-size:16px}.line{padding:10px 0}aside button{font-size:12px}}

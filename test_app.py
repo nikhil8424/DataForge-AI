@@ -218,3 +218,13 @@ def test_score():
     from accuracy import evaluate
 
     assert evaluate(None, "Rules only")["true_issues"] == 30
+
+def test_reporting_and_many():
+    a=client()
+    k=a.post("/api/upload",files={"file":("many.csv",("sku,product,price,category\n"+"".join(f"Q{i},Book,INR 3k,Media\n" for i in range(1000))).encode())},data={"domain":"commerce","entity":"products"}).json()["id"]
+    url="/api/action/"+k+"/"
+    a.post(url+"confirm",json={"mapping":{x:x for x in ["sku","product","price","category"]}})
+    r=a.get("/api/run/"+k).json()
+    assert r["id"]==k and len(r["issues"])==1000
+    assert a.get("/api/report/"+k).json()["found"]==1000
+    assert client().get("/api/report/"+k).status_code==404

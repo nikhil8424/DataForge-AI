@@ -193,12 +193,15 @@ def choices(s=S):
 
 
 def summary(r):
+    from collections import Counter
+    issues=r.get("issues",[])
+    r=dict(r,analyzed="confirmed" in r,before=r.get("before",r["score"]),pending=sum(x["decision"]=="Pending" for x in issues) if r["status"]!="Applied" else r.get("remaining",0),types=dict(Counter(x.get("type",x["reason"].split(" · ")[0]) for x in issues)))
     return {
         k: v
         for k, v in r.items()
         if k
         in [
-            "id",
+            "before","pending","types","analyzed","id",
             "created",
             "name",
             "domain",
@@ -359,7 +362,7 @@ def change(id: str, action: str, d: dict, tasks: BackgroundTasks, s=S):
             if len(d) > 1:
                 require(
                     not item["sensitive"]
-                    and item["confidence"] >= 0.9
+                    and item["merge"] is None
                     and v["new"] == item["new"]
                 )
             if v["decision"] == "Approved":
@@ -619,3 +622,10 @@ def sample(domain: str, entity: str, s=S):
         (Path("domains") / domain / (entity + ".csv")).read_bytes(),
         media_type="text/csv",
     )
+
+@app.get("/api/report/{id}")
+def report(id:str,s=S):
+    r=s.get("run",id)
+    from collections import Counter
+    result={"file":r["name"],"score_before":r.get("before",r["score"]) if "confirmed" in r else None,"score_after":r["score"] if r["status"]=="Applied" else None,"found":r.get("found",0),"approved":sum(x["decision"]=="Approved" for x in r.get("issues",[])),"applied":r.get("fixed",0),"remaining":r.get("remaining"),"breakdown":summary(r)["types"],"analysis":r.get("report",""),"audit":s.all("audit:"+id)}
+    return Response(json.dumps(result,indent=2,ensure_ascii=False),media_type="application/json",headers={"Content-Disposition":"attachment; filename=quality-report.json"})

@@ -1,4 +1,5 @@
 "use client";
+import {Review} from "./review"
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
@@ -120,6 +121,8 @@ export default function Workspace({ user, api, logout }: any) {
     err("");
     nav(p);
   };
+  const analyzed=runs.filter(r=>r.analyzed)
+  const breakdown=(field:string)=>{const counts:Record<string,number>={};for(const r of analyzed){for(const [key,n] of Object.entries(field==="module"?{[r.domain]:r.found}:r.types||{}))counts[key]=(counts[key]||0)+Number(n)}return Object.entries(counts).map(([key,count])=>({[field]:key,issues:count}))}
   const total = (k: string) => runs.reduce((a, r) => a + (r[k] || 0), 0);
   const links = [
     ["Overview", LayoutDashboard],
@@ -192,7 +195,7 @@ export default function Workspace({ user, api, logout }: any) {
               <div className="cards">
                 {Object.entries({
                   "Records imported": total("count"),
-                  "Latest quality": runs.find(r=>r.status!=="Mapping")?runs.find(r=>r.status!=="Mapping").score+"%":"—",
+                  "Latest quality":analyzed.length?analyzed[0].score+"%":"—","Waiting for review":total("pending"),
                   "Issues found": total("found"),
                   "Fixes applied": total("fixed"),
                 }).map(([k, v]) => (
@@ -203,10 +206,12 @@ export default function Workspace({ user, api, logout }: any) {
                 ))}
               </div>
               <section>
+                <h2>Quality before and after</h2><Table rows={analyzed.slice(0,10).map(r=>({file:r.name,before:r.before+"%",after:r.status==="Applied"?r.score+"%":"Pending"}))}/>
+                <div className="cards"><Table rows={breakdown("type")}/><Table rows={breakdown("module")}/></div>
                 <h2>Data quality by run</h2>
-                {runs.length ? (
+                {analyzed.length ? (
                   <ResponsiveContainer width="100%" height={210}>
-                    <AreaChart data={runs.slice(0, 20).reverse()}>
+                    <AreaChart data={analyzed.slice(0, 20).reverse()}>
                       <XAxis dataKey="name" />
                       <YAxis domain={[0, 100]} />
                       <Tooltip />
@@ -323,7 +328,7 @@ export default function Workspace({ user, api, logout }: any) {
                     Original file
                   </a>
                 </p>
-                <Table rows={run.rows} />
+                <a download="quality-report.json" href={"/api/report/"+run.id}>Download quality report</a><Table rows={run.rows} />
               </section>
               {run.status === "Mapping" && (
                 <section>
@@ -398,84 +403,8 @@ export default function Workspace({ user, api, logout }: any) {
                   )}
                 </section>
               )}
-              {run.status === "Review" && (
-                <section>
-                  <h2>Review {run.issues.length} findings</h2>
-                  <p>{run.report}</p>
-                  <Button
-                    onClick={() =>
-                      act(
-                        "decide",
-                        Object.fromEntries(
-                          run.issues.flatMap((x: any, i: number) =>
-                            !x.sensitive &&
-                            x.confidence >= 0.9 &&
-                            x.new &&
-                            x.decision === "Pending"
-                              ? [[i, { decision: "Approved", new: x.new }]]
-                              : [],
-                          ),
-                        ),
-                      )
-                    }
-                  >
-                    Approve high confidence (≥90%)
-                  </Button>
-                  {run.issues.map((x: any, i: number) => (
-                    <div key={i} className="line">
-                      <div>
-                        <b>
-                          Row {x.row + 1} · {x.field} · {x.decision}
-                        </b>
-                        <p>
-                          {x.reason} · {Math.round(100 * x.confidence)}%{" "}
-                          {x.sensitive ? "· Individual review" : ""}
-                        </p>
-                        <code>{x.old || "(blank)"}</code>
-                      </div>
-                      <form
-                        className="flex flex-wrap"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          act("decide", {
-                            [i]: {
-                              decision: "Approved",
-                              new:
-                                new FormData(e.currentTarget).get("new") ||
-                                x.new,
-                            },
-                          });
-                        }}
-                      >
-                        {x.merge === null && (
-                          <input
-                            name="new"
-                            key={x.new}
-                            defaultValue={x.new}
-                            required
-                            placeholder="Needs review"
-                          />
-                        )}
-                        <Button>
-                          {x.merge === null ? "Approve" : "Merge"}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          type="button"
-                          onClick={() =>
-                            act("decide", {
-                              [i]: { decision: "Rejected", new: x.new },
-                            })
-                          }
-                        >
-                          Reject
-                        </Button>
-                      </form>
-                    </div>
-                  ))}
-                </section>
-              )}
-              {run.status === "Review" && (
+              {run.status==="Review"&&<Review run={run} act={act}/>}
+{run.status === "Review" && (
                 <section>
                   <h2>Script Studio</h2>
                   <form
@@ -534,8 +463,9 @@ export default function Workspace({ user, api, logout }: any) {
                     </div>
                   </form>
                   {run.preview !== undefined && (
-                    <p>{run.preview} script changes listed in review above</p>
+                    <p>{run.preview} script changes across {run.affected??0} rows. Inspect before approving.</p>
                   )}
+                  {run.preview>0&&<Table rows={run.issues.filter((x:any)=>x.reason==="Script preview").slice(0,50).map((x:any)=>({row:x.row+1,column:x.field,before:x.old,after:x.new}))}/>}
                   <Button onClick={() => act("apply")}>
                     Apply approved fixes and load data
                   </Button>
@@ -554,7 +484,7 @@ export default function Workspace({ user, api, logout }: any) {
                   >
                     Download clean CSV
                   </a>{" "}
-                  <Button onClick={() => act("rollback")}>
+                  <Button onClick={() => {if(confirm("Remove imported records and restore the pre-import review?"))act("rollback")}}>
                     Roll back import
                   </Button>
                 </section>

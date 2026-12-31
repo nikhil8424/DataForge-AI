@@ -3,7 +3,8 @@
     "warehouses": [
       "warehouse",
       "address",
-      "capacity"
+      "capacity",
+      "stock"
     ],
     "orders": [
       "order",
@@ -55,7 +56,8 @@
       "status",
       "warehouse",
       "date",
-      "warehouse"
+      "warehouse",
+      "stock"
     ],
     "aliases": {
       "city": {
