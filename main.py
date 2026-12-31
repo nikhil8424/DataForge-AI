@@ -1,0 +1,70 @@
+import hashlib, hmac, secrets, time
+from fastapi import FastAPI, Request, Response, HTTPException, Depends
+from fastapi.responses import JSONResponse
+from db import *
+app=FastAPI()
+def require(ok,msg="Invalid input",status=400):
+    if not ok:raise HTTPException(status,msg)
+@app.middleware("http")
+async def guard(req,call_next):
+    if req.method!="GET" and req.headers.get("x-omni")!="1":
+        return JSONResponse({"detail":"Missing request header"},403)
+    response=await call_next(req)
+    response.headers["Cache-Control"]="no-store"
+    return response
+def connection():
+    with engine.begin() as conn:yield conn
+def password(p,salt):
+    return hashlib.pbkdf2_hmac("sha256",p.encode(),salt.encode(),600000).hex()
+def digest(s):return hashlib.sha256(s.encode()).hexdigest()
+class Store:
+    def __init__(self,c,company):
+        self.c,self.company=c,company
+    def scope(self,kind):
+        return and_(objects.c.company==self.company,objects.c.kind==kind)
+    def save(self,kind,data,id=None):
+        if id:
+            require(self.c.execute(objects.update().where(self.scope(kind),objects.c.id==id).values(body=data)).rowcount,"Missing record",404)
+        else:
+            id=uid()
+            self.c.execute(objects.insert().values(id=id,company=self.company,kind=kind,body=data,created=time.time()))
+        return id
+    def all(self,kind):
+        return [dict(r.body,id=r.id,created=r.created) for r in self.c.execute(select(objects).where(self.scope(kind)).order_by(objects.c.created.desc()))]
+    def get(self,kind,id,lock=False):
+        q=select(objects.c.body).where(self.scope(kind),objects.c.id==id)
+        data=self.c.scalar(q.with_for_update() if lock else q)
+        require(data is not None,"Missing record",404)
+        return data
+    def profile(self,lock=False):return self.get("profile",self.company,lock)
+def current(req:Request,c=Depends(connection)):
+    company=c.scalar(select(sessions.c.company).where(sessions.c.token==digest(req.cookies.get("sid","")),sessions.c.expires>time.time()))
+    require(company,"Sign in",401)
+    return Store(c,company)
+S=Depends(current)
+@app.post("/api/auth/{action}")
+def auth(action:str,d:dict,res:Response,req:Request,c=Depends(connection)):
+    if action=="logout":
+        c.execute(sessions.delete().where(sessions.c.token==digest(req.cookies.get("sid",""))))
+        res.delete_cookie("sid")
+        return {}
+    email=str(d.get("email","")).strip().lower()
+    p=str(d.get("password",""))
+    require("@" in email and 8<=len(p)<=256,"Use an email and at least 8 password characters")
+    if action=="signup":
+        modules=d.get("modules",[])
+        require(d.get("name","").strip() and modules and set(modules)<=set(["commerce","crm","supply"]),"Enter company and select modules")
+        company=uid()
+        try:c.execute(users.insert().values(email=email,secret=password(p,company),company=company))
+        except exc.IntegrityError:raise HTTPException(409,"Email already registered")
+        c.execute(objects.insert().values(company=company,id=company,kind="profile",created=time.time(),body=dict(name=d["name"],modules=modules,plan="Starter")))
+    else:
+        u=c.execute(select(users).where(users.c.email==email)).first()
+        require(u and hmac.compare_digest(password(p,u.company),u.secret),"Invalid credentials",401)
+        company=u.company
+    token=secrets.token_urlsafe(40)
+    c.execute(sessions.insert().values(company=company,token=digest(token),expires=time.time()+86400))
+    res.set_cookie("sid",token,httponly=True,samesite="strict",max_age=86400)
+    return Store(c,company).profile()
+@app.get("/api/me")
+def me(s=S):return s.profile()
