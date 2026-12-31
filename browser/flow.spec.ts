@@ -22,8 +22,9 @@ test("workspace through rollback",async({page})=>{
  await click(name);await done
  }
  if(live){await action("Suggest with AI");await expect(page.getByText("Confirm and analyze")).toBeVisible()}
+ await expect(page.locator(".line select")).toHaveCount(4)
  const mapping=await page.locator('.line select').evaluateAll(els=>els.map(x=>(x as HTMLSelectElement).value))
- console.log("Mapping",mapping)
+ console.log("Mapping",mapping);expect(mapping).toEqual(["sku","product","price","category"])
  await action("Confirm and analyze")
  await expect(page.locator("textarea")).toBeVisible()
  if(live){

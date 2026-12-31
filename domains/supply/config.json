@@ -8,13 +8,18 @@
     "orders": [
       "order",
       "supplier",
-      "quantity"
+      "quantity",
+      "date",
+      "status",
+      "warehouse"
     ],
     "shipments": [
       "shipment",
       "order",
       "status",
-      "quantity"
+      "quantity",
+      "date",
+      "warehouse"
     ]
   },
   "rules": {
@@ -34,7 +39,33 @@
       "email",
       "phone",
       "address"
-    ]
+    ],
+    "identifiers": [
+      "sku",
+      "shipment",
+      "order",
+      "reference"
+    ],
+    "signed": [],
+    "mass": [
+      "quantity"
+    ],
+    "optional": [
+      "date",
+      "status",
+      "warehouse",
+      "date",
+      "warehouse"
+    ],
+    "aliases": {
+      "city": {
+        "bangalore": "Bengaluru",
+        "bombay": "Mumbai",
+        "calcutta": "Kolkata",
+        "madras": "Chennai",
+        "gurgaon": "Gurugram"
+      }
+    }
   },
   "vocabulary": {
     "product": [
@@ -78,6 +109,15 @@
     "city": [
       "town",
       "municipality"
+    ],
+    "date": [
+      "order date",
+      "transaction date"
+    ],
+    "phone": [
+      "mobile",
+      "mobile number",
+      "phone number"
     ]
   }
 }

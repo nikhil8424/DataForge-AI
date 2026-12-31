@@ -138,7 +138,7 @@ export default function Workspace({ user, api, logout }: any) {
           file: r.name,
           module: label(r.domain),
           records: r.count,
-          quality: r.score + "%",
+          score: r.score + (r.status==="Mapping"?"% complete":"% quality"),
           status: r.status,
         }))}
         action={(_, i) => (
@@ -192,7 +192,7 @@ export default function Workspace({ user, api, logout }: any) {
               <div className="cards">
                 {Object.entries({
                   "Records imported": total("count"),
-                  "Latest quality": runs.length ? runs[0].score + "%" : "—",
+                  "Latest quality": runs.find(r=>r.status!=="Mapping")?runs.find(r=>r.status!=="Mapping").score+"%":"—",
                   "Issues found": total("found"),
                   "Fixes applied": total("fixed"),
                 }).map(([k, v]) => (
@@ -312,7 +312,7 @@ export default function Workspace({ user, api, logout }: any) {
             <>
               <section>
                 <h2>
-                  {run.name} · {run.score}% quality
+                  {run.name} · {run.score}% {run.confirmed?"quality":"completeness"}
                 </h2>
                 <p>
                   {run.status === "Applied"
@@ -329,7 +329,7 @@ export default function Workspace({ user, api, logout }: any) {
                 <section>
                   <h2>Confirm columns</h2>
                   <p>
-                    Initial quality measures completeness. Match each source
+                    Completeness measures filled cells. Match each source
                     column or skip it.
                   </p>
                   {Object.entries(run.mapping).map(([k, m]: any) => (

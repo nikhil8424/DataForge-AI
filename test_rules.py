@@ -1,0 +1,17 @@
+from test_app import client
+from clean import domains,parse
+from rules import *
+def test_units():
+    for v,n in [("Rs. 250","250"),("₹1,23,000","123000"),("INR 3k","3000"),("2.5 lakh","250000"),("1 crore","10000000")]:
+        assert number(v,"price",domains["commerce"]["rules"])==n
+    for v,n in [("5 g","0.005"),("1 tonne","1000"),("2 quintals","200"),("10 pieces",None)]:
+        assert number(v,"quantity",domains["supply"]["rules"])==n
+    assert number("-20","amount",domains["finance"]["rules"])=="-20"
+def test_formats():
+    assert parse("a.csv","name;city\nRené;Mumbai".encode("cp1252"))[0]["name"]=="René"
+    assert day("25/06/2025")=="2025-06-25"
+    rows=[dict(name="Ravi Kumar",email=e,phone="9876543210",city="Pune") for e in ["a@example.org","b@example.org"]]
+    assert detect(rows,domains["crm"])[0]["merge"]==0
+def test_manual():
+    a=client()
+    assert "price" in a.post("/api/records/commerce/products",json=dict(values=dict(price="banana",sku="1",product="Book",category="Paper"))).json()["detail"]

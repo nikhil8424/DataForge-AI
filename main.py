@@ -245,6 +245,8 @@ def upload(
     raw = file.file.read(10000001)
     try:
         rows = parse(file.filename, raw)
+    except ValueError as e:
+        raise HTTPException(400,str(e) if str(e).startswith(("Cannot read","This looks")) else "Choose a CSV or Excel file with data, up to 100 columns and 10 MB.")
     except Exception:
         raise HTTPException(
             400, "Use a nonempty CSV or Excel file under 10 MB with up to 100 columns"
@@ -276,7 +278,7 @@ def upload(
         rows=rows,
         count=len(rows),
         stats=profile_data,
-        score=score,
+        score=score, completeness=score,
         status="Mapping",
         mapping=mapping(rows[0], fields, domains[domain]),
         estimate=0 if mode == "Rules only" else (12 if mode == "High Accuracy" else 8),
@@ -520,11 +522,15 @@ def edit(domain: str, entity: str, d: dict, s=S):
     kind, fields = entity_info(s, domain, entity)
     data = d["values"]
     require(
-        set(data) == set(fields)
+        set(data)<=set(fields) and set(fields)-set(data)<=set(domains[domain]["rules"].get("optional",[]))
         and all(isinstance(v, str) for v in data.values())
         and any(data.values()),
         "Enter valid record fields",
     )
+    old=s.get(kind,d["id"],True)["values"] if d.get("id") else {}
+    errors={x["field"]:x["reason"] for x in detect([data],domains[domain]) if x.get("type") in ["Invalid number","Invalid email","Invalid phone","Missing"] or (x.get("type")=="Date" and not x["new"])}
+    errors={k:v for k,v in errors.items() if k not in old or old[k]!=data.get(k)}
+    if errors:raise HTTPException(422,errors)
     id = d.get("id")
     if not id:
         require(usage(s) < limits[profile["plan"]], "Plan record limit exceeded")

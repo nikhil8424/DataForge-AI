@@ -3,7 +3,8 @@
     "customers": [
       "name",
       "email",
-      "city"
+      "city",
+      "phone"
     ],
     "leads": [
       "name",
@@ -34,7 +35,27 @@
       "email",
       "phone",
       "address"
-    ]
+    ],
+    "identifiers": [
+      "sku",
+      "shipment",
+      "order",
+      "reference"
+    ],
+    "signed": [],
+    "mass": [],
+    "optional": [
+      "phone"
+    ],
+    "aliases": {
+      "city": {
+        "bangalore": "Bengaluru",
+        "bombay": "Mumbai",
+        "calcutta": "Kolkata",
+        "madras": "Chennai",
+        "gurgaon": "Gurugram"
+      }
+    }
   },
   "vocabulary": {
     "product": [
@@ -78,6 +99,15 @@
     "city": [
       "town",
       "municipality"
+    ],
+    "date": [
+      "order date",
+      "transaction date"
+    ],
+    "phone": [
+      "mobile",
+      "mobile number",
+      "phone number"
     ]
   }
 }

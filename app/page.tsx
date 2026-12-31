@@ -12,7 +12,7 @@ async function api(path: string, data?: any) {
     body: data ? (upload ? data : JSON.stringify(data)) : undefined,
   });
   const result = await r.json();
-  if (!r.ok) throw Error(JSON.stringify(result.detail));
+  if (!r.ok) {const fields=result.detail;throw Object.assign(Error(typeof fields==="string"?fields:"Check the highlighted fields."),{fields:typeof fields==="object"?fields:null})}
   return result;
 }
 const modules = { commerce: "E-commerce", crm: "CRM", supply: "Supply chain" };

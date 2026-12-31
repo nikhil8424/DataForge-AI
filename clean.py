@@ -20,7 +20,24 @@ def parse(name, raw):
             if sum(i.file_size for i in z.infolist()) > 50000000:
                 raise ValueError()
     reader = pd.read_csv if ext == ".csv" else pd.read_excel
-    df = reader(io.BytesIO(raw), dtype=str, keep_default_na=False, nrows=100001)
+    args={}
+    if ext==".csv":
+        import csv
+        for codec in ["utf-8-sig","cp1252","latin1"]:
+            try:
+                text=raw.decode(codec)
+                break
+            except UnicodeDecodeError:continue
+        if b"\0" in raw:
+            if raw.startswith((b"\xff\xfe",b"\xfe\xff")):text=raw.decode("utf-16")
+            else:raise ValueError("This looks like a binary file. Export as CSV or Excel.")
+        line=text.splitlines()[0] if text else ""
+        separator=max([",",";","\t","|"],key=line.count)
+        args={"sep":separator}
+        stream=io.StringIO(text)
+    else:stream=io.BytesIO(raw)
+    try:df=reader(stream,dtype=str,keep_default_na=False,nrows=100001,**args)
+    except Exception:raise ValueError("Cannot read the file. Check the delimiter, quotes, and number of cells on each row.")
     if df.empty or len(df.columns) > 100:
         raise ValueError()
     df.columns = df.columns.map(str)
@@ -36,7 +53,7 @@ def stats(rows):
         return {}
     return {
         k: dict(
-            missing=sum(not str(x[k]).strip() for x in rows),
+            missing=sum(str(x[k]).strip().casefold() in {"","n/a","null","na","-","none"} for x in rows),
             unique=len({x[k] for x in rows}),
         )
         for k in rows[0]

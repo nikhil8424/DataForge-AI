@@ -14,7 +14,8 @@
     "prices": [
       "sku",
       "price",
-      "currency"
+      "currency",
+      "supplier"
     ],
     "inventory": [
       "sku",
@@ -39,7 +40,27 @@
       "email",
       "phone",
       "address"
-    ]
+    ],
+    "identifiers": [
+      "sku",
+      "shipment",
+      "order",
+      "reference"
+    ],
+    "signed": [],
+    "mass": [],
+    "optional": [
+      "supplier"
+    ],
+    "aliases": {
+      "city": {
+        "bangalore": "Bengaluru",
+        "bombay": "Mumbai",
+        "calcutta": "Kolkata",
+        "madras": "Chennai",
+        "gurgaon": "Gurugram"
+      }
+    }
   },
   "vocabulary": {
     "product": [
@@ -83,6 +104,15 @@
     "city": [
       "town",
       "municipality"
+    ],
+    "date": [
+      "order date",
+      "transaction date"
+    ],
+    "phone": [
+      "mobile",
+      "mobile number",
+      "phone number"
     ]
   }
 }

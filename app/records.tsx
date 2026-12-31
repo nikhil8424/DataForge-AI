@@ -7,6 +7,8 @@ export function Records({ api, domain, schema, task }: any) {
     [q, search] = useState(""),
     [item, select] = useState<any>(),
     [editing, edit] = useState(false);
+  const [errors,showErrors]=useState<any>({})
+  useEffect(()=>showErrors({}),[item])
   const url = "records/" + domain + "/" + entity;
   const refresh = async () => {
     set(await api(url));
@@ -77,7 +79,7 @@ export function Records({ api, domain, schema, task }: any) {
               e.preventDefault();
               const values = Object.fromEntries(new FormData(e.currentTarget));
               task(async () => {
-                await api(url, { id: item.id, values });
+                try{await api(url, { id: item.id, values });}catch(e:any){if(e.fields){showErrors(e.fields);return}throw e}
                 select(null);
                 await refresh();
               });
@@ -91,7 +93,7 @@ export function Records({ api, domain, schema, task }: any) {
                   defaultValue={item.values[k]}
                   name={k}
                 />
-              </label>
+{errors[k]&&<span className="error">{errors[k]}</span>}</label>
             ))}
             {entity === "customers" &&
               !editing &&

@@ -104,7 +104,7 @@ def test_modules():
     url = "/api/records/crm/customers"
     ids = [
         a.post(
-            url, json=dict(values=dict(name=name, email="a@example.org", city=""))
+            url, json=dict(values=dict(name=name, email="a@example.org", city="Pune"))
         ).json()["id"]
         for name in ["A", "B"]
     ]
@@ -119,7 +119,7 @@ def test_modules():
         for k, fields in domains[d]["entities"].items():
             uri = "/api/records/" + d + "/" + k
             assert a.post(
-                uri, json={"values": {x: "sample" for x in fields}}
+                uri, json={"values": {x: {"price":"100","amount":"200","phone":"9876543210","quantity":"2","stock":"4","email":"demo@example.org","date":"2026-01-01","capacity":"4"}.get(x,"sample") for x in fields}}
             ).is_success
             assert a.get(uri).json()
 

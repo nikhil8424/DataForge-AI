@@ -3,7 +3,8 @@
     "transactions": [
       "reference",
       "amount",
-      "currency"
+      "currency",
+      "date"
     ]
   },
   "rules": {
@@ -23,7 +24,29 @@
       "email",
       "phone",
       "address"
-    ]
+    ],
+    "identifiers": [
+      "sku",
+      "shipment",
+      "order",
+      "reference"
+    ],
+    "signed": [
+      "amount"
+    ],
+    "mass": [],
+    "optional": [
+      "date"
+    ],
+    "aliases": {
+      "city": {
+        "bangalore": "Bengaluru",
+        "bombay": "Mumbai",
+        "calcutta": "Kolkata",
+        "madras": "Chennai",
+        "gurgaon": "Gurugram"
+      }
+    }
   },
   "vocabulary": {
     "product": [
@@ -67,6 +90,15 @@
     "city": [
       "town",
       "municipality"
+    ],
+    "date": [
+      "order date",
+      "transaction date"
+    ],
+    "phone": [
+      "mobile",
+      "mobile number",
+      "phone number"
     ]
   }
 }
