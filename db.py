@@ -16,7 +16,9 @@ users = Table(
     meta,
     Column("email", String, primary_key=True),
     Column("secret", String),
-    Column("company", String, unique=True),
+    Column("company", String, index=True),
+    Column("role", String, server_default="owner"),
+    Column("joined", Float),
 )
 sessions = Table(
     "sessions",
@@ -24,6 +26,7 @@ sessions = Table(
     Column("token", String, primary_key=True),
     Column("company", String),
     Column("expires", Float),
+    Column("email", String),
 )
 objects = Table(
     "objects",

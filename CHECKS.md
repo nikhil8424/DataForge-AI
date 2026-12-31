@@ -1,4 +1,4 @@
-# OmniData AI regression and accuracy report
+# DataForge-AI regression and accuracy report
 
 ## Scope
 
@@ -43,3 +43,11 @@ Run these from the project directory. The last two commands require the running 
 check-browser.ps1 uses an isolated SQLite test backend on loopback with a fake SDK client and no keys. The regular browser flows use PostgreSQL. The printable report is available from a run alongside the JSON download. Choose Print / Save as PDF in the report and select the PDF destination.
 
 Do not regenerate the holdout or reuse it for tuning. The frozen generator refuses to overwrite the existing directory and the scorer refuses to overwrite the published results.
+
+
+## DataForge-AI redesign, 31 December 2026
+
+- 56 backend tests passed, including new tests for teams, invites, settings, passwords and column matching.
+- 6 browser checks passed on a temporary database: full flow on desktop and phone, duplicates, rollback, SQL and Python scripts, PDF report, Balanced and High Accuracy with simulated AI.
+- PostgreSQL smoke test passed after migration 0003. One live Gemini column-matching call succeeded.
+- The column matcher now gives each meaning to one column only and knows more headings, such as Rate and Item Code. The frozen 360-row evaluation above was not rerun after this change.

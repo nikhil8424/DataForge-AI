@@ -25,6 +25,10 @@ flowchart TD
 
 A session resolves a company before business records are queried. Users and session token hashes support authentication. Shared quota counters contain only operational request metadata. The local analysis path works independently of the model gateway. Uploads keep original bytes apart from mapped rows. A transaction commits applied versions and module records together. Rollback retains historical exports and refuses to overwrite edited records.
 
+## Accounts
+
+Each user belongs to one company and is its owner or a member. Only the owner can manage people, plan and settings. Passwords are salted PBKDF2 hashes. Eight wrong tries lock an email for five minutes. Invite tokens are stored as hashes, work once and expire after 7 days. Removing a person ends their sessions. Migration 0003 adds roles and links each session to a user.
+
 ## Recovery and review
 
 Each job stores its status, pending step, completed graph nodes and current results in the existing tenant-scoped run JSON. Each write commits separately. No migration or volume reset is required. The worker releases the connection before calling the provider or sleeping. A startup scan reads queued IDs and tenant IDs, then dispatches scoped workers. Run one API process locally. A process-local lock prevents duplicate execution within that process. This is not a distributed job lease.

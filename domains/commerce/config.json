@@ -83,33 +83,48 @@
       "unit price",
       "mrp",
       "cost",
-      "selling price"
+      "selling price",
+      "rate",
+      "price per unit",
+      "sale price"
     ],
     "email": [
       "email address",
       "mail"
     ],
     "name": [
-      "full name"
+      "full name",
+      "customer name",
+      "contact name"
     ],
     "quantity": [
-      "qty"
+      "qty",
+      "order quantity"
     ],
     "sku": [
-      "product id"
+      "product id",
+      "item code",
+      "product code",
+      "sku code",
+      "item id"
     ],
     "category": [
       "type",
-      "product type"
+      "product type",
+      "product category"
     ],
     "supplier": [
       "vendor",
-      "vendor name"
+      "vendor name",
+      "supplier name"
     ],
     "order": [
       "po number",
       "order number",
-      "purchase order"
+      "purchase order",
+      "order no",
+      "order id",
+      "po no"
     ],
     "city": [
       "town",
@@ -122,7 +137,13 @@
     "phone": [
       "mobile",
       "mobile number",
-      "phone number"
+      "phone number",
+      "contact number",
+      "phone no"
+    ],
+    "stock": [
+      "stock on hand",
+      "available stock"
     ]
   }
 }

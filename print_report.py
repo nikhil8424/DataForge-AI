@@ -34,13 +34,13 @@ def render(run, data, run_id):
     return HTMLResponse(
         f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>Quality report · {esc(run["name"])}</title><style>
-*{{box-sizing:border-box}}body{{font:15px/1.5 system-ui;color:#172846;margin:0 auto;max-width:920px;padding:4vw;overflow-wrap:anywhere}}
-header{{border-top:5px solid #354bb0;padding-top:18px}}h1{{font-size:30px;line-height:1.2}}h2{{font-size:18px;margin:26px 0 10px;break-after:avoid}}
-aside,.bar,nav{{display:flex;gap:12px;align-items:center;flex-wrap:wrap}}aside div{{background:#edf3ff;padding:16px;flex:1;min-width:105px}}strong{{display:block;font-size:25px}}
-.bar span{{width:32%}}progress{{accent-color:#345bc4;flex:1;min-width:40px}}button{{border:0;background:#284bb7;color:white;padding:12px 17px;border-radius:8px;cursor:pointer}}nav{{justify-content:flex-end}}table{{width:100%;border-collapse:collapse;table-layout:fixed}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #d2dcec;vertical-align:top}}th{{color:#35569e}}tr,.bar{{break-inside:avoid}}small{{color:#496281}}
+*{{box-sizing:border-box}}body{{font:15px/1.5 system-ui;color:#12202b;margin:0 auto;max-width:920px;padding:4vw;overflow-wrap:anywhere}}
+header{{border-top:5px solid #c2410c;padding-top:18px}}h1{{font-size:30px;line-height:1.2}}h2{{font-size:18px;margin:26px 0 10px;break-after:avoid}}
+aside,.bar,nav{{display:flex;gap:12px;align-items:center;flex-wrap:wrap}}aside div{{background:#f3eee9;padding:16px;flex:1;min-width:105px}}strong{{display:block;font-size:25px}}
+.bar span{{width:32%}}progress{{accent-color:#0b7a71;flex:1;min-width:40px}}button{{border:0;background:#c2410c;color:white;padding:12px 17px;border-radius:8px;cursor:pointer}}nav{{justify-content:flex-end}}table{{width:100%;border-collapse:collapse;table-layout:fixed}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #d5dce1;vertical-align:top}}th{{color:#4b5d6b}}tr,.bar{{break-inside:avoid}}small{{color:#4b5d6b}}
 @page{{size:A4;margin:15mm}}@media print{{nav{{display:none}}body{{font-size:10pt;padding:0;print-color-adjust:exact}}}}
 </style><nav><a href="/api/report/{esc(run_id)}">Download JSON</a><button onclick="window.print()">Print / Save as PDF</button></nav>
-<header><b>OmniData AI</b> · {esc(run["domain"])} / {esc(run["entity"])}<h1>Data quality report</h1>{esc(run["name"])} · {esc(run["status"])} · {run["count"]} source rows</header>
+<header><b>DataForge-AI</b> · {esc(run["domain"])} / {esc(run["entity"])}<h1>Data quality report</h1>{esc(run["name"])} · {esc(run["status"])} · {run["count"]} source rows</header>
 <h2>Quality</h2>{bar("Before", data["score_before"])}{bar("After", data["score_after"])}
 <aside><div>Findings<strong>{data["found"]}</strong></div><div>Approved<strong>{data["approved"]}</strong></div><div>Applied<strong>{data["applied"]}</strong></div></aside>
 <h2>Findings by type</h2>{bars or "No findings recorded."}

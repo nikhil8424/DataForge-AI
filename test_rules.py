@@ -65,3 +65,16 @@ def test_alias_preservation():
         dict(item="notebook", price="Rs. 100")
     ]
     assert "item" not in sql("SELECT lower(price), price FROM data", [row])[0]
+
+
+def test_each_field_is_matched_to_one_column():
+    import json
+    from clean import mapping
+
+    cfg = json.load(open("domains/commerce/config.json", encoding="utf8"))
+    fields = cfg["entities"]["products"]
+    found = mapping(["Item Code", "Item Name", "Rate", "Type"], fields, cfg)
+    assert [x["value"] for x in found.values()] == fields
+    twice = mapping(["Product", "Product Name", "Notes"], fields, cfg)
+    assert [x["value"] for x in twice.values()].count("product") == 1
+    assert twice["Notes"]["value"] == ""

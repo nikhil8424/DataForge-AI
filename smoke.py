@@ -10,7 +10,7 @@ def post(path, data):
     return req.json()
 
 
-assert "OmniData" in a.get("/").text
+assert "DataForge-AI" in a.get("/").text
 d = dict(
     email=uuid.uuid4().hex + "@example.invalid",
     password=uuid.uuid4().hex,

@@ -1,8 +1,8 @@
-# Five-minute OmniData AI demonstration
+# Five-minute DataForge-AI demonstration
 
 **0:00–0:40 • Establish the baseline**
 
-Open http://127.0.0.1:3000. Sign up with a fresh demo company and select all modules. Show the empty overview. Open Import data, E-commerce, Products. Select browser/check.csv. Choose Balanced if a free provider is available. Use Rules only for the offline demonstration.
+Open http://127.0.0.1:3000. Move the lens over the messy sheet, then choose Start free. Sign up with a fresh demo company and select all modules. The overview offers a sample file with mistakes already in it. To use your own example instead: Open Import data, E-commerce, Products. Select browser/check.csv. Choose Balanced if a free provider is available. Use Rules only for the offline demonstration.
 
 **0:40–1:20 • Inspect schema and privacy**
 
@@ -14,7 +14,7 @@ Use the type and column filters to find prices. Show each old value and its sugg
 
 **2:15–3:10 • Inspect code and previews**
 
-In Script Studio request "Trim surrounding whitespace and normalize product capitalization". Choose SQL and generate. Inspect the output and test on a copy. Repeat with Python if Docker is available. For an offline preview use this SQL.
+Open Script Studio below the findings. Request "Trim surrounding whitespace and normalize product capitalization". Choose SQL and generate. Inspect the output and test on a copy. Repeat with Python if Docker is available. For an offline preview use this SQL.
 
 ```sql
 SELECT sku, product, price, lower(category) AS category FROM data

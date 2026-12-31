@@ -1,4 +1,4 @@
-# OmniData AI development plan
+# DataForge-AI development plan
 
 ## Phase 0 readiness
 Windows 11 Home x64. Git 2.55, Node 24.18, npm 10.9, Python 3.15.2, Docker Desktop 4.103 and Compose 5.8.1 detected. Docker returned linux. No additional installation required for the next phase. WSL reported missing separately, but the Docker engine responded. PostgreSQL will run in Compose.

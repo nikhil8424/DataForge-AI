@@ -16,8 +16,7 @@ test("workspace through rollback",async({page})=>{
  if(r.url().includes("/action/"))console.log("Action",r.url().split("/").pop(),r.status())
  })
  page.on("request",r=>{if(r.url().includes("undefined"))errors.push("missing id")})
- page.on("dialog",d=>d.accept())
- await page.goto("/")
+ await page.goto("/signup")
  await page.locator('[name=name]').fill("Review Lab")
  await page.locator('[name=email]').fill(randomUUID()+"@example.invalid")
  await page.locator('[name=password]').fill(randomUUID())
@@ -33,6 +32,7 @@ test("workspace through rollback",async({page})=>{
  try{return (await response.json()).status!=="Queued"}catch{return false}
  },{timeout:180000})
  await click(name)
+ if(name==="Roll back import")await click("Undo import")
  await final
  await expect(page.locator("fieldset")).toBeEnabled()
  }
@@ -41,8 +41,9 @@ test("workspace through rollback",async({page})=>{
  await expect.poll(()=>page.locator('.line select').evaluateAll(els=>els.map(x=>(x as HTMLSelectElement).value)),{timeout:60000}).toEqual(["sku","product","price","category"])
  console.log("All four mappings confirmed")
  await action("Confirm and analyze")
- await expect(page.locator("textarea").or(page.getByRole("button",{name:"Resume",exact:true}))).toBeVisible()
+ await expect(page.locator("details.studio").or(page.getByRole("button",{name:"Resume",exact:true}))).toBeVisible()
  if(await page.getByRole("button",{name:"Resume",exact:true}).count())await action("Continue with local results")
+ if(await page.locator("details.studio").count())await page.locator("details.studio > summary").click()
  if(live){
   if(sqlOnly)await page.locator("[name=script_ai]").check()
   await expect(page.locator("#generate")).toBeEnabled()
@@ -88,7 +89,7 @@ test("workspace through rollback",async({page})=>{
  await expect(page.getByRole("cell",{name:(live||replay)?"A1":"TEST-42",exact:true})).toBeVisible()
  await click("Runs"); await click("Open")
  await action("Roll back import")
- await expect(page.locator("textarea").or(page.getByRole("button",{name:"Resume",exact:true}))).toBeVisible()
+ await expect(page.locator("details.studio").or(page.getByRole("button",{name:"Resume",exact:true}))).toBeVisible()
  if(await page.getByRole("button",{name:"Resume",exact:true}).count())await action("Continue with local results")
  expect(errors).toEqual([])
  for(const v of ((live||replay)?["45000","1500","150000"]:["3000"]))expect(csv).toContain(","+v+",")

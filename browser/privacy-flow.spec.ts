@@ -6,13 +6,6 @@ import {randomUUID} from "node:crypto"
 for(const mode of ["Balanced","High Accuracy"]){
  test(mode+" • preserve the customer through approval, scripts, export and rollback",async({page})=>{
   test.skip(process.env.OMNI_CHECK_MODES!=="1","Explicit final provider check only")
-  await page.context().route("**/api/**",async route=>{
-   const url=new URL(route.request().url())
-   url.port="8012"
-   url.hostname="127.0.0.1"
-   const response=await route.fetch({url:url.href,maxRedirects:0})
-   await route.fulfill({response})
-  })
   const btn=(name:string)=>page.getByRole("button",{name,exact:true}).first()
   const click=async(name:string)=>btn(name).click({timeout:40000})
   const act=async(name:string)=>{
@@ -24,6 +17,7 @@ for(const mode of ["Balanced","High Accuracy"]){
       try{return (await res.json()).status!=="Queued"}catch{return false}
     },{timeout:120000})
     await click(name)
+    if(name==="Roll back import")await click("Undo import")
     const result=await (await final).json()
     page.off("response",mark)
     expect(result.status).not.toBe("Paused")
@@ -31,8 +25,7 @@ for(const mode of ["Balanced","High Accuracy"]){
     await expect(page.locator("fieldset")).toBeEnabled()
     return result
   }
-  page.on("dialog",d=>d.accept())
-  await page.goto("/")
+  await page.goto("/signup")
   await page.locator("[name=name]").fill("Synthetic QA")
   await page.locator("[name=email]").fill(randomUUID()+"@example.invalid")
   await page.locator("[name=password]").fill(randomUUID())
@@ -49,6 +42,7 @@ for(const mode of ["Balanced","High Accuracy"]){
   const checked=await act("Confirm and analyze")
   expect(checked.mode).toBe(mode)
   expect(checked.issues.some((x:any)=>x.field==="email"&&x.new==="customer@example.org")).toBeTruthy()
+  await page.locator("details.studio > summary").click()
   await page.locator("textarea").fill("SELECT name, email, city, phone FROM data")
   expect((await act("Test on copy")).preview).toBe(0)
   await page.locator("[name=language]").selectOption("Python")

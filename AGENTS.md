@@ -1,4 +1,4 @@
-# OmniData AI
+# DataForge-AI
 Read SPEC.md before work. Follow phases 0 through 9 in order. After each phase run available tests and the app, fix failures, commit, report verified results and limitations with PowerShell test instructions, then proceed automatically per the updated user instruction.
 
 - Use the specified stack and database worker. Ask before adding large tools. Keep domains in config folders.

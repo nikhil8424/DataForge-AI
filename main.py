@@ -12,7 +12,7 @@ async def startup(app):
     yield
 
 
-app = FastAPI(lifespan=startup)
+app = FastAPI(title="DataForge-AI", lifespan=startup)
 
 
 def require(ok, msg="Invalid input", status=400):
@@ -42,14 +42,46 @@ def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+def lock_password(p):
+    salt = secrets.token_hex(16)
+    return salt + "$" + password(p, salt)
+
+
+def check_password(p, user):
+    """New hashes carry their own salt. Older accounts used the company ID."""
+    salt, _, stored = user.secret.rpartition("$")
+    return hmac.compare_digest(password(p, salt or user.company), stored)
+
+
+failures = {}
+
+
+def throttle(email):
+    now = time.time()
+    failures[email] = [t for t in failures.get(email, []) if now - t < 300]
+    require(
+        len(failures[email]) < 8,
+        "Too many attempts. Wait five minutes and try again.",
+        429,
+    )
+
+
 class Store:
-    def __init__(self, c, company):
-        self.c, self.company = c, company
+    def __init__(self, c, company, email="", role="owner"):
+        self.c, self.company, self.email, self.role = c, company, email, role
+
+    def owner(self):
+        require(self.role == "owner", "Only a workspace owner can do this.", 403)
+
+    def me(self):
+        return dict(self.profile(), email=self.email, role=self.role)
 
     def scope(self, kind):
         return and_(objects.c.company == self.company, objects.c.kind == kind)
 
     def save(self, kind, data, id=None):
+        if self.email and (kind == "activity" or kind.startswith("audit:")):
+            data = dict(data, by=self.email)
         if id:
             require(
                 self.c.execute(
@@ -94,14 +126,16 @@ class Store:
 
 
 def current(req: Request, c=Depends(connection, scope="function")):
-    company = c.scalar(
-        select(sessions.c.company).where(
+    user = c.execute(
+        select(users.c.company, users.c.email, users.c.role)
+        .join(sessions, sessions.c.email == users.c.email)
+        .where(
             sessions.c.token == digest(req.cookies.get("sid", "")),
             sessions.c.expires > time.time(),
         )
-    )
-    require(company, "Sign in", 401)
-    return Store(c, company)
+    ).first()
+    require(user, "Sign in", 401)
+    return Store(c, user.company, user.email, user.role)
 
 
 S = Depends(current, scope="function")
@@ -115,6 +149,7 @@ def auth(
     req: Request,
     c=Depends(connection, scope="function"),
 ):
+    require(action in ["signup", "login", "logout"], "Unknown action", 404)
     if action == "logout":
         c.execute(
             sessions.delete().where(
@@ -129,7 +164,29 @@ def auth(
         "@" in email and 8 <= len(p) <= 256,
         "Use an email and at least 8 password characters",
     )
-    if action == "signup":
+    role = "owner"
+    throttle(email)
+    if action == "signup" and d.get("invite"):
+        from account import open_invite
+
+        s, invite = open_invite(c, d["invite"], True)
+        company = s.company
+        role = "member"
+        try:
+            c.execute(
+                users.insert().values(
+                    email=email,
+                    secret=lock_password(p),
+                    company=company,
+                    role=role,
+                    joined=time.time(),
+                )
+            )
+        except exc.IntegrityError:
+            raise HTTPException(409, "Email already registered")
+        c.execute(objects.delete().where(s.scope("invite"), objects.c.id == invite))
+        Store(c, company, email).save("activity", dict(action="Joined the workspace"))
+    elif action == "signup":
         modules = d.get("modules", [])
         require(
             d.get("name", "").strip()
@@ -141,7 +198,11 @@ def auth(
         try:
             c.execute(
                 users.insert().values(
-                    email=email, secret=password(p, company), company=company
+                    email=email,
+                    secret=lock_password(p),
+                    company=company,
+                    role=role,
+                    joined=time.time(),
                 )
             )
         except exc.IntegrityError:
@@ -157,25 +218,32 @@ def auth(
         )
     else:
         u = c.execute(select(users).where(users.c.email == email)).first()
-        require(
-            u and hmac.compare_digest(password(p, u.company), u.secret),
-            "Invalid credentials",
-            401,
-        )
-        company = u.company
+        if not u or not check_password(p, u):
+            failures.setdefault(email, []).append(time.time())
+            raise HTTPException(401, "The email or password is not correct.")
+        failures.pop(email, None)
+        company, role = u.company, u.role
     token = secrets.token_urlsafe(40)
     c.execute(
         sessions.insert().values(
-            company=company, token=digest(token), expires=time.time() + 86400
+            company=company,
+            token=digest(token),
+            expires=time.time() + 86400,
+            email=email,
         )
     )
     res.set_cookie("sid", token, httponly=True, samesite="strict", max_age=86400)
-    return Store(c, company).profile()
+    return Store(c, company, email, role).me()
 
 
 @app.get("/api/me")
 def me(s=S):
-    return s.profile()
+    return s.me()
+
+
+from account import router
+
+app.include_router(router)
 
 
 from clean import *
@@ -665,6 +733,7 @@ def metrics(s=S):
 
 @app.post("/api/plan")
 def plan(d: dict, s=S):
+    s.owner()
     p = s.profile(True)
     require(
         d.get("plan") in limits and limits[d["plan"]] >= usage(s),

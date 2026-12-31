@@ -6,6 +6,8 @@
     "start": "next start -H 127.0.0.1"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.2",
+    "@fontsource-variable/onest": "6.0.2",
     "@radix-ui/react-slot": "latest",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",

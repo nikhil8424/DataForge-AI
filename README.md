@@ -1,4 +1,4 @@
-# OmniData AI
+# DataForge-AI
 
 A local Windows demo of Automated Data Cleaning and Quality Remediation. Start Docker Desktop. Use PowerShell from this repository.
 
@@ -10,9 +10,16 @@ docker pull python:3.13-alpine
 .\start.ps1
 ```
 
-Open [OmniData AI](http://127.0.0.1:3000). Create a workspace with an email and a password of at least eight characters. Choose all three modules to use all examples. No AI credentials are needed for Rules only. On subsequent launches run just `.\start.ps1`. The scripts use the installed Python, Node, npm and Docker CLI. Startup uses ports 3000, 8000 and 55432. The first build takes longer.
+Open [DataForge-AI](http://127.0.0.1:3000). Create a workspace with an email and a password of at least eight characters. Choose all three modules to use all examples. No AI credentials are needed for Rules only. On subsequent launches run just `.\start.ps1`. After changing the code run `.\restart.ps1`, which stops both servers, rebuilds the website and starts them again. The scripts use the installed Python, Node, npm and Docker CLI. Startup uses ports 3000, 8000 and 55432. The first build takes longer.
 
 Startup prints the two process IDs. To stop a server, verify its ID and use `Stop-Process -Id <ID>`. For a virtual environment launcher with a child process, stop the uvicorn server PID printed in api.log as well. Use `docker compose stop` to stop PostgreSQL while preserving its volume. Rebuild with `npm.cmd run build` after UI edits while the frontend is stopped. For development run `npm.cmd run dev` and `.\.venv\Scripts\python.exe -m uvicorn main:app --reload` in separate terminals after migration.
+
+## What is inside
+
+- **Website** at `/` with sign-up, login and private invite links
+- **Workspace** at `/workspace`: overview, import, review, Script Studio, business modules
+- **Account**: team, activity log, AI monitor, plans, settings, password, sign out other devices
+- **Design**: liquid glass, light and dark. Edge refraction appears in Chrome and Edge. Other browsers show frosted glass. Styles are in `app/style.css`.
 
 ## AI configuration
 
@@ -32,18 +39,18 @@ The diagnostic lists available models and sends one small completion per configu
 .\.venv\Scripts\python.exe smoke.py
 .\.venv\Scripts\python.exe samples.py
 .\.venv\Scripts\python.exe accuracy.py
-.\node_modules\.bin\playwright.cmd test
+.\check-browser.ps1
 ```
 
 Verification runs offline tests with SQLite and fake provider responses, applies PostgreSQL migrations, checks the unauthenticated API and checks TypeScript. Smoke requires both servers and creates a disposable isolated company with a random login. Its imported records are rolled back. The account and audit trail remain in the local database. For the real comparison run `.\.venv\Scripts\python.exe accuracy.py --final --live` with a confirmed free Gemini account. A configured second provider enables the additional comparison. This consumes quota. The single-provider benchmark pins one provider. Multi-provider uses High Accuracy.
 
-[View the benchmark output](accuracy.json). Mapping accuracy measures correct source-to-target assignments. Precision and recall compare unique flagged cells against the answer key. Fix accuracy counts exact proposed replacements over all seeded errors, including abstentions. The benchmark has disjoint development and final draws with 80 products, 80 customers and 80 orders each. Each file has its own keyed bad cells and a clean reference CSV. The final set is synthetic. The answer key is read after prediction. An exact replacement counts as correct only at the expected row and canonical field. A cell with two findings is counted once. Metrics are pooled across files. Running without --final writes development.json. Automated browser testing requires Chrome and a running app. It creates an isolated company and rolls back its import. It does not establish real-world model performance. Negative prices and missing values deliberately require review.
+[View the benchmark output](accuracy.json). Mapping accuracy measures correct source-to-target assignments. Precision and recall compare unique flagged cells against the answer key. Fix accuracy counts exact proposed replacements over all seeded errors, including abstentions. The benchmark has disjoint development and final draws with 80 products, 80 customers and 80 orders each. Each file has its own keyed bad cells and a clean reference CSV. The final set is synthetic. The answer key is read after prediction. An exact replacement counts as correct only at the expected row and canonical field. A cell with two findings is counted once. Metrics are pooled across files. Running without --final writes development.json. Automated browser testing requires Chrome and a running app. It uses a temporary database and simulated AI answers, so your own data and AI quota are not touched. It does not establish real-world model performance. Negative prices and missing values deliberately require review.
 
 See [the five-minute demo](DEMO.md) and [architecture](ARCHITECTURE.md).
 
 ## Scope and limitations
 
-- Local college demonstration. One owner per company, local HTTP cookies, no password reset or invitation system. Do not expose these servers publicly.
+- Local college demonstration. One owner plus invited members per company, local HTTP cookies, no emails and so no password reset. Invite links work once, for 7 days, on this computer only. Prices are planned amounts and no payment is taken. Do not expose these servers publicly.
 - Source files are preserved in PostgreSQL. Completeness measures populated cells before validation. After mapping, quality measures cells without findings. Apply imports the entire mapped dataset including unchanged unresolved cells. Review before using the records. CSV exports prefix potentially active spreadsheet formulas with an apostrophe.
 - File limits are 10 MB and 100 columns. Excel uses the first sheet. Data is processed in memory. Plan limits count uploaded source rows plus manual additions. Large jobs have not been load-tested. Rollback removes an import unless its records were subsequently edited.
 - Duplicate suggestions use local email, name, phone and city evidence. Unit handling supports grams, kilograms, quintals and tonnes. Pieces retain their unit. Numeric sign policy, optional fields and identifier rules live in each domain config. Domain screens use shared record forms. Templates provide a cleaning and export flow only. New domains are discovered from domains/<name>/config.json and matching sample CSV files after restart.

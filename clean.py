@@ -88,15 +88,29 @@ def quality(rows, issues):
 
 
 def mapping(headers, fields, cfg):
-    result = {}
-    for h in headers:
-        conf, f = max(
-            (fuzz.ratio(h.lower().replace("_", " ").strip(), a), f)
+    """Best match first. Each field is offered to one column only."""
+    scores = sorted(
+        (
+            (
+                max(
+                    fuzz.ratio(h.lower().replace("_", " ").strip(), a)
+                    for a in [f, *cfg["vocabulary"].get(f, [])]
+                ),
+                h,
+                f,
+            )
+            for h in headers
             for f in fields
-            for a in [f, *cfg["vocabulary"].get(f, [])]
-        )
-        result[h] = dict(value=f if conf >= 60 else "", confidence=round(conf / 100, 2))
-    return result
+        ),
+        key=lambda x: -x[0],
+    )
+    result = {}
+    used = set()
+    for conf, h, f in scores:
+        if conf >= 60 and h not in result and f not in used:
+            result[h] = dict(value=f, confidence=round(conf / 100, 2))
+            used.add(f)
+    return {h: result.get(h, dict(value="", confidence=0)) for h in headers}
 
 
 def mapped(rows, m, fields):
