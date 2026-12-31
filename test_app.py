@@ -46,3 +46,14 @@ def test_version():
     v=a.get("/api/run/"+k).json()["version"]
     assert b.get("/api/download/"+k+"/"+v).status_code==404
     assert a.post(url+"rollback",json={}).is_success
+def test_commerce():
+    a,b=client(),client()
+    k=review(a)
+    url="/api/records/commerce/products"
+    assert a.post("/api/action/"+k+"/apply",json={}).is_success
+    rows=a.get(url).json()
+    assert len(rows)==50 and b.get(url).json()==[]
+    assert b.post(url,json=rows[0]).status_code==404
+    rows[0]["values"]["price"]="9000"
+    assert a.post(url,json=rows[0]).is_success
+    assert a.post("/api/action/"+k+"/rollback",json={}).status_code==409

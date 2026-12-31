@@ -2,6 +2,7 @@
 import {useState,useEffect} from "react"
 import {LayoutDashboard,Database,CloudUpload,FileCode2,Activity,Layers,LogOut,History,ChevronRight,Boxes} from "lucide-react"
 import {ResponsiveContainer,AreaChart,Area,Tooltip,XAxis,YAxis} from "recharts"
+import {Records} from "./records"
 import {Button} from "./button"
 const title=(x:string)=>x.replaceAll("_"," ").replace(/^./,a=>a.toUpperCase())
 const label=(x:string)=>({commerce:"E-commerce",crm:"CRM",supply:"Supply chain"} as any)[x]||title(x)
@@ -56,8 +57,10 @@ export default function Workspace({user,api,logout}:any){
 {run.audit?.length>0&&<section><h2>Audit history</h2><Table rows={run.audit.map((a:any)=>({time:new Date(a.created*1000).toLocaleString(),action:a.action,score:a.score,version:a.version}))} action={x=>x.version&&<a download="version.csv" href={"/api/download/"+run.id+"/"+x.version}>CSV</a>}/></section>}
 
 </>}
- {/* EXTRA */}
+ {user.modules.includes(page)&&catalog[page]&&<Records key={page} domain={page} schema={catalog[page]} api={api} task={task}/>}
+{/* EXTRA */}
  </fieldset></article></div>
 }
+
 
 

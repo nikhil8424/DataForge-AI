@@ -215,3 +215,25 @@ def download(id:str,version:str,s=S):
     w.writeheader()
     for row in rows:w.writerow({k:("'"+v if v.lstrip().startswith(("=","+","-","@")) else v) for k,v in row.items()})
     return Response(buf.getvalue(),media_type="text/csv")
+def entity_info(s,domain,entity):
+    require(domain in s.profile()["modules"] and entity in catalog(s).get(domain,{}),"Unavailable module",404)
+    return "record:"+domain+":"+entity,domains[domain]["entities"][entity]
+@app.get("/api/records/{domain}/{entity}")
+def records(domain:str,entity:str,s=S):
+    kind,_=entity_info(s,domain,entity)
+    return s.all(kind)
+@app.post("/api/records/{domain}/{entity}")
+def edit(domain:str,entity:str,d:dict,s=S):
+    profile=s.profile(True)
+    kind,fields=entity_info(s,domain,entity)
+    data=d["values"]
+    require(set(data)==set(fields) and all(isinstance(v,str) for v in data.values()) and any(data.values()),"Enter valid record fields")
+    id=d.get("id")
+    if not id:
+        require(usage(s)<limits[profile["plan"]],"Plan record limit exceeded")
+    obj=s.get(kind,id,True) if id else {}
+    id=s.save(kind,dict(obj,values=data,edited=True),id)
+    s.save("activity",dict(action="Save "+entity,record=id))
+    return dict(id=id)
+def usage(s):
+    return sum(r["count"] for r in s.all("run"))+sum(1 for domain in s.profile()["modules"] for entity in domains[domain]["entities"] for o in s.all("record:"+domain+":"+entity) if not o.get("run"))
