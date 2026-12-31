@@ -237,3 +237,16 @@ def edit(domain:str,entity:str,d:dict,s=S):
     return dict(id=id)
 def usage(s):
     return sum(r["count"] for r in s.all("run"))+sum(1 for domain in s.profile()["modules"] for entity in domains[domain]["entities"] for o in s.all("record:"+domain+":"+entity) if not o.get("run"))
+@app.post("/api/merge")
+def merge(d:dict,s=S):
+    s.profile(True)
+    kind,_=entity_info(s,"crm","customers")
+    require(d["keep"]!=d["other"] and d.get("approved") is True)
+    a,b=[s.get(kind,d[k],True) for k in ["keep","other"]]
+    require(a["values"]["email"].strip() and a["values"]["email"].strip().lower()==b["values"]["email"].strip().lower(),"Emails must match")
+    s.save("activity",dict(action="Merge customers",before=[a,b]))
+    a["values"]={k:v or b["values"][k] for k,v in a["values"].items()}
+    a["edited"]=True
+    s.save(kind,a,d["keep"])
+    s.c.execute(objects.delete().where(s.scope(kind),objects.c.id==d["other"]))
+    return {"merged":True}

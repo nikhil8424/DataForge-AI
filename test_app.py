@@ -57,3 +57,18 @@ def test_commerce():
     rows[0]["values"]["price"]="9000"
     assert a.post(url,json=rows[0]).is_success
     assert a.post("/api/action/"+k+"/rollback",json={}).status_code==409
+def test_modules():
+    a=client()
+    url="/api/records/crm/customers"
+    ids=[a.post(url,json=dict(values=dict(name=name,email="a@example.org",city=""))).json()["id"] for name in ["A","B"]]
+    data=dict(keep=ids[0],other=ids[1])
+    assert not a.post("/api/merge",json=data).is_success
+    assert a.post("/api/merge",json=dict(data,approved=True)).is_success
+    assert len(a.get(url).json())==1
+    from engine import detect
+    assert detect([{"quantity":"2 quintals"}],domains["supply"])[0]["new"]=="200"
+    for d in ["supply","crm","commerce"]:
+        for k,fields in domains[d]["entities"].items():
+            uri="/api/records/"+d+"/"+k
+            assert a.post(uri,json={"values":{x:"sample" for x in fields}}).is_success
+            assert a.get(uri).json()

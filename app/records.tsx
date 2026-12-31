@@ -12,6 +12,8 @@ export function Records({api,domain,schema,task}:any){
  <Table rows={results.map(x=>x.values)} action={(_,i)=><Button onClick={()=>{select(results[i]);edit(false)}}>Details</Button>}/></section>
  {item&&<section><h2>{editing?"Edit":"Details"} · {entity}</h2><form key={item.id||"new"} onSubmit={e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));task(async()=>{await api(url,{id:item.id,values});select(null);await refresh()})}}>
  {schema[entity].map((k:string)=><label className="line" key={k}>{k}<input readOnly={!editing} defaultValue={item.values[k]} name={k}/></label>)}
- {editing?<Button>Save</Button>:<Button type="button" onClick={e=>{e.preventDefault();edit(true)}}>Edit</Button>}
+ {entity==="customers"&&!editing&&rows.filter(x=>x.id!==item.id&&item.values.email.trim()&&x.values.email.trim().toLowerCase()===item.values.email.trim().toLowerCase()).map(x=><div key={x.id}><p>Same email · {x.values.name}, {x.values.city}. Keep current values and fill gaps from this record.</p><Button type="button" onClick={()=>task(async()=>{await api("merge",{keep:item.id,other:x.id,approved:true});select(null);await refresh()})}>Approve merge</Button></div>)}
+{editing?<Button>Save</Button>:<Button type="button" onClick={e=>{e.preventDefault();edit(true)}}>Edit</Button>}
  <Button type="button" variant="outline" onClick={()=>select(null)}>Close</Button></form></section>}</>
 }
+
