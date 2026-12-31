@@ -36,3 +36,13 @@ def test_decision():
     issues=a.get("/api/run/"+k).json()["issues"]
     assert any(x["new"]=="45000" for x in issues)
     assert not a.post("/api/action/"+k+"/decide",json={str(i):dict(decision="Approved",new=x["new"]) for i,x in enumerate(issues)}).is_success
+def test_version():
+    a,b=client(),client()
+    k=review(a)
+    url="/api/action/"+k+"/"
+    assert a.post(url+"test",json=dict(language="SQL",script="SELECT * FROM data")).is_success
+    assert not a.post(url+"test",json=dict(language="SQL",script="SELECT * FROM read_csv('secret')")).is_success
+    assert a.post(url+"apply",json={}).is_success
+    v=a.get("/api/run/"+k).json()["version"]
+    assert b.get("/api/download/"+k+"/"+v).status_code==404
+    assert a.post(url+"rollback",json={}).is_success

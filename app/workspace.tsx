@@ -26,7 +26,7 @@ export default function Workspace({user,api,logout}:any){
  <fieldset disabled={busy}>
  {page==="Overview"&&<><div className="cards">{Object.entries({"Records imported":total("count"),"Latest quality":runs.length?runs[0].score+"%":"—","Issues found":total("found"),"Fixes applied":total("fixed")}).map(([k,v])=><section key={k}>{k}<h1>{v}</h1></section>)}</div>
  <section><h2>Data quality by run</h2>{runs.length?<ResponsiveContainer width="100%" height={210}><AreaChart data={runs.slice(0,20).reverse()}><XAxis dataKey="name"/><YAxis domain={[0,100]}/><Tooltip/><Area dataKey="score" stroke="#4959dc" fill="#e6eaff" dot/></AreaChart></ResponsiveContainer>:<div className="empty"><Database className="mx-auto mb-3"/> Import a file to see your first quality score.</div>}</section>{list}</>}
- {page==="Runs"&&list}
+ {(page==="Runs"||page==="Script Studio")&&list}
  {page==="Import data"&&<section><h2>New dataset</h2><form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);task(async()=>{const r=await api("upload",data);await load();await open(r.id)})}}>
  Domain<select name="domain" value={domain} onChange={e=>dom(e.target.value)}>{Object.keys(catalog).map(d=><option value={d} key={d}>{label(d)}</option>)}</select>
  Dataset<select name="entity">{Object.keys(catalog[domain]||{}).map(k=><option key={k} value={k}>{title(k)}</option>)}</select>
@@ -42,9 +42,22 @@ export default function Workspace({user,api,logout}:any){
 <Button onClick={()=>act("decide",Object.fromEntries(run.issues.flatMap((x:any,i:number)=>!x.sensitive&&x.confidence>=.9&&x.new&&x.decision==="Pending"?[[i,{decision:"Approved",new:x.new}]]:[])))}>Approve high confidence (≥90%)</Button>
 {run.issues.map((x:any,i:number)=><div key={i} className="line"><div><b>Row {x.row+1} · {x.field} · {x.decision}</b><p>{x.reason} · {Math.round(100*x.confidence)}% {x.sensitive?"· Individual review":""}</p><code>{x.old||"(blank)"}</code></div>
 <form className="flex flex-wrap" onSubmit={e=>{e.preventDefault();act("decide",{[i]:{decision:"Approved",new:new FormData(e.currentTarget).get("new")||x.new}})}}>{x.merge===null&&<input name="new" key={x.new} defaultValue={x.new} required placeholder="Needs review"/>}<Button>{x.merge===null?"Approve":"Merge"}</Button><Button variant="outline" type="button" onClick={()=>act("decide",{[i]:{decision:"Rejected",new:x.new}})}>Reject</Button></form></div>)}</section>}
-{/* STUDIO */}
+{run.status==="Review"&&<section><h2>Script Studio</h2>
+<form key={run.script} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);act((e.nativeEvent as SubmitEvent).submitter?.id||"test",Object.fromEntries(f))}}>
+<select name="language" defaultValue={run.language||"SQL"}><option>SQL</option><option>Python</option></select>
+<input name="request" placeholder="Describe a cleaning change" defaultValue={run.request}/>
+<textarea name="script" defaultValue={run.script||"SELECT * FROM data"} placeholder="SELECT from data or define clean(rows)"/>
+<p>Python runs in Docker. SQL uses a temporary DuckDB copy. Keep row order and column names.</p>
+<div><Button id="generate" disabled={run.mode==="Rules only"}>Generate with AI</Button><Button id="test">Test on copy</Button>
+{run.script&&<a download={run.language==="SQL"?"clean.sql":"clean.py"} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(run.script)}>Download script</a>}</div></form>
+{run.preview!==undefined&&<p>{run.preview} script changes listed in review above</p>}
+<Button onClick={()=>act("apply")}>Apply approved fixes and load data</Button><p>Other cells stay unchanged. A merge keeps the first record’s nonempty values.</p></section>}
+{run.status==="Applied"&&<section><h2>Version saved · {run.remaining} issues remain</h2><a href={"/api/download/"+run.id+"/"+run.version} download="clean.csv">Download clean CSV</a> <Button onClick={()=>act("rollback")}>Roll back import</Button></section>}
+{run.audit?.length>0&&<section><h2>Audit history</h2><Table rows={run.audit.map((a:any)=>({time:new Date(a.created*1000).toLocaleString(),action:a.action,score:a.score,version:a.version}))} action={x=>x.version&&<a download="version.csv" href={"/api/download/"+run.id+"/"+x.version}>CSV</a>}/></section>}
+
 </>}
  {/* EXTRA */}
  </fieldset></article></div>
 }
+
 

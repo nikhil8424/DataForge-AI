@@ -37,13 +37,13 @@ class Store:
         require(data is not None,"Missing record",404)
         return data
     def profile(self,lock=False):return self.get("profile",self.company,lock)
-def current(req:Request,c=Depends(connection)):
+def current(req:Request,c=Depends(connection,scope="function")):
     company=c.scalar(select(sessions.c.company).where(sessions.c.token==digest(req.cookies.get("sid","")),sessions.c.expires>time.time()))
     require(company,"Sign in",401)
     return Store(c,company)
-S=Depends(current)
+S=Depends(current,scope="function")
 @app.post("/api/auth/{action}")
-def auth(action:str,d:dict,res:Response,req:Request,c=Depends(connection)):
+def auth(action:str,d:dict,res:Response,req:Request,c=Depends(connection,scope="function")):
     if action=="logout":
         c.execute(sessions.delete().where(sessions.c.token==digest(req.cookies.get("sid",""))))
         res.delete_cookie("sid")
@@ -82,7 +82,7 @@ def runs(s=S):return list(map(summary,s.all("run")))
 @app.get("/api/run/{id}")
 def detail(id:str,s=S):
     r=s.get("run",id)
-    return dict(r,rows=r["rows"][:10])
+    return dict(r,rows=r["rows"][:10],audit=s.all("audit:"+id))
 @app.post("/api/upload")
 def upload(file:UploadFile,domain:str=Form(),entity:str=Form(),mode:str=Form("Rules only"),s=S):
     profile=s.profile(True)
@@ -148,4 +148,70 @@ def change(id:str,action:str,d:dict,tasks:BackgroundTasks,s=S):
     else:advanced(s,r,id,action,d,tasks)
     s.save("run",r,id)
     return summary(r)
-def advanced(*args):raise HTTPException(409,"Unavailable action")
+
+from sandbox import preview
+def bucket(r):return "record:"+r["domain"]+":"+r["entity"]
+def advanced(s,r,id,action,d,tasks):
+    if action=="rollback":
+        require(r["status"]=="Applied")
+        for key in r["loaded"]:
+            obj=s.get(bucket(r),key,True)
+            require(obj.get("run")==id and not obj.get("edited"),"A module record was edited. Rollback would lose changes.",409)
+            s.c.execute(objects.delete().where(s.scope(bucket(r)),objects.c.id==key))
+        r.update(status="Review",score=r["before"],fixed=0,loaded=[])
+    else:
+        require(r["status"]=="Review","Complete the mapping first")
+        if action in ["generate","test"]:
+            require(d["language"] in ["SQL","Python"])
+            r.update(language=d["language"],request=d.get("request",""))
+            if action=="generate":
+                require(r["mode"]!="Rules only","Select an AI mode when importing to generate scripts")
+                queue(s,r,id,"script",tasks)
+            else:
+                r["script"]=d["script"]
+                try:diff=preview(r,r["language"],r["script"])
+                except RuntimeError as e:raise HTTPException(503,str(e))
+                except Exception:raise HTTPException(400,"Test failed. Preserve rows, fields and nonempty values. Use a supported SELECT or clean(rows).")
+                r["issues"]=[x for x in r["issues"] if x["reason"]!="Script preview"]+diff
+                r.update(preview=len(diff),found=len(r["issues"]))
+        elif action=="apply":
+            import copy
+            rows=copy.deepcopy(r["rows"])
+            merged=set()
+            changed=set()
+            for x in r["issues"]:
+                if x["decision"]!="Approved":continue
+                i,f=x["row"],x["field"]
+                require((i,f) not in changed,"Two approved changes target the same field")
+                changed.add((i,f))
+                if x["merge"] is None:
+                    rows[i][f]=x["new"]
+                    if x["old"].strip() and not x["sensitive"]:s.save("approved:"+r["entity"],x)
+            for x in r["issues"]:
+                if x["decision"]=="Approved" and x["merge"] is not None:
+                    src=rows[x["row"]]
+                    dest=rows[x["merge"]]
+                    for k in src:
+                        if not dest[k]:dest[k]=src[k]
+                    merged.add(x["row"])
+            rows=[v for i,v in enumerate(rows) if i not in merged]
+            left=detect(rows,domains[r["domain"]])
+            score=quality(rows,left)
+            version=s.save("version:"+id,dict(rows=rows,issues=r["issues"],score=score,script=r.get("script","")))
+            loaded=[s.save(bucket(r),dict(values=row,run=id,version=version)) for row in rows]
+            r.update(status="Applied",version=version,before=r["score"],score=score,loaded=loaded,fixed=len(changed),remaining=len(left))
+        else:raise HTTPException(400,"Unknown action")
+    s.save("audit:"+id,dict(action=action,version=r.get("version",""),score=r["score"]))
+@app.get("/api/audit/{id}")
+def audit(id:str,s=S):
+    s.get("run",id)
+    return s.all("audit:"+id)
+@app.get("/api/download/{id}/{version}")
+def download(id:str,version:str,s=S):
+    rows=s.get("version:"+id,version)["rows"]
+    import csv
+    buf=io.StringIO()
+    w=csv.DictWriter(buf,fieldnames=list(rows[0]))
+    w.writeheader()
+    for row in rows:w.writerow({k:("'"+v if v.lstrip().startswith(("=","+","-","@")) else v) for k,v in row.items()})
+    return Response(buf.getvalue(),media_type="text/csv")
