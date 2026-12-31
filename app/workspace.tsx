@@ -12,6 +12,8 @@ export function Table({rows,action}:{rows:any[],action?:(r:any,i:number)=>any}){
 }
 export default function Workspace({user,api,logout}:any){
  const [page,nav]=useState("Overview"),[runs,setRuns]=useState<any[]>([]),[catalog,cat]=useState<any>({}),[domain,dom]=useState(user.modules[0]),[run,setRun]=useState<any>(),[busy,wait]=useState(false),[error,err]=useState(""),[file,key]=useState(""),[mode,setMode]=useState("Rules only")
+ const [metrics,setMetrics]=useState<any>()
+ useEffect(()=>{if(["Plans","AI monitor"].includes(page))task(async()=>setMetrics(await api("metrics")))},[page])
  const load=async()=>{cat(await api("catalog"));setRuns(await api("runs"))}
  async function task(fn:()=>Promise<any>){wait(true);err("");try{await fn()}catch(e:any){err(e.message)}finally{wait(false)}}
  useEffect(()=>{task(load)},[])
@@ -31,6 +33,7 @@ export default function Workspace({user,api,logout}:any){
  {page==="Import data"&&<section><h2>New dataset</h2><form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);task(async()=>{const r=await api("upload",data);await load();await open(r.id)})}}>
  Domain<select name="domain" value={domain} onChange={e=>dom(e.target.value)}>{Object.keys(catalog).map(d=><option value={d} key={d}>{label(d)}</option>)}</select>
  Dataset<select name="entity">{Object.keys(catalog[domain]||{}).map(k=><option key={k} value={k}>{title(k)}</option>)}</select>
+ <div>Sample files · {Object.keys(catalog[domain]||{}).map(x=><a className="mr-3" key={x} download={x+".csv"} href={"/api/sample/"+domain+"/"+x}>{x}</a>)}</div>
  Mode<select name="mode" value={mode} onChange={e=>setMode(e.target.value)}>{["Rules only","Fast","Balanced","High Accuracy"].map(x=><option key={x}>{x}</option>)}</select>
  <p>Estimated initial AI calls · {mode==="Rules only"?0:mode==="High Accuracy"?12:8}. Batch sizes, retries and cache hits can change usage.</p>
  <input type="file" required name="file" accept=".csv,.xlsx,.xls" onChange={e=>key(e.target.value)}/><Button disabled={!file}>Upload and profile</Button></form></section>}
@@ -58,9 +61,12 @@ export default function Workspace({user,api,logout}:any){
 
 </>}
  {user.modules.includes(page)&&catalog[page]&&<Records key={page} domain={page} schema={catalog[page]} api={api} task={task}/>}
-{/* EXTRA */}
+{page==="AI monitor"&&metrics&&<><section><h2>Provider usage</h2><Table rows={metrics.providers}/></section><section><h2>Recent calls</h2><Table rows={metrics.calls.map(({id,created,...x}:any)=>({time:new Date(created*1000).toLocaleString(),...x}))}/></section></>}
+{page==="Plans"&&metrics&&<><section><h2>{metrics.plan} · {metrics.used.toLocaleString()} records used</h2><p>Demo plans. Uploaded rows and manually added records count toward your limit. No payment is collected.</p></section><div className="cards">{Object.entries(metrics.limits).map(([k,v]:any)=><section key={k}><h2>{k}</h2><p>{v.toLocaleString()} records</p><Button disabled={k===metrics.plan||metrics.used>v} onClick={()=>task(async()=>setMetrics(await api("plan",{plan:k})))}>{k===metrics.plan?"Current plan":"Switch · demo"}</Button></section>)}</div></>}
+
  </fieldset></article></div>
 }
+
 
 
 

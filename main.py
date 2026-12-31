@@ -90,7 +90,7 @@ def upload(file:UploadFile,domain:str=Form(),entity:str=Form(),mode:str=Form("Ru
     raw=file.file.read(10000001)
     try:rows=parse(file.filename,raw)
     except Exception:raise HTTPException(400,"Use a nonempty CSV or Excel file under 10 MB with up to 100 columns")
-    require(len(rows)+sum(r["count"] for r in s.all("run"))<=limits[profile["plan"]],"Plan record limit exceeded")
+    require(len(rows)+usage(s)<=limits[profile["plan"]],"Plan record limit exceeded")
     fields=domains[domain]["entities"][entity]
     profile_data=stats(rows)
     score=round(100*(1-sum(x["missing"] for x in profile_data.values())/(len(rows)*len(profile_data))),1)
@@ -250,3 +250,24 @@ def merge(d:dict,s=S):
     s.save(kind,a,d["keep"])
     s.c.execute(objects.delete().where(s.scope(kind),objects.c.id==d["other"]))
     return {"merged":True}
+@app.get("/api/metrics")
+def metrics(s=S):
+    import gateway
+    calls=s.all("call")
+    providers=[]
+    for name in gateway.providers:
+        group=[x for x in calls if x["provider"]==name]
+        n=len(group)
+        providers.append(dict(provider=name,configured=gateway.ready(name,"Balanced"),calls=n,success=f'{100*sum(x["status"]=="ok" for x in group)/n:.1f}%' if n else "—",tokens=sum(x["tokens"] for x in group),avg_ms=round(sum(x["ms"] for x in group)/n) if n else "—",fallbacks=sum(x["fallback"] for x in group)))
+    return dict(providers=providers,calls=calls[:100],limits=limits,used=usage(s),plan=s.profile()["plan"])
+@app.post("/api/plan")
+def plan(d:dict,s=S):
+    p=s.profile(True)
+    require(d.get("plan") in limits and limits[d["plan"]]>=usage(s),"Plan too small for current records")
+    s.save("profile",dict(p,plan=d["plan"]),s.company)
+    return metrics(s)
+@app.get("/api/sample/{domain}/{entity}")
+def sample(domain:str,entity:str,s=S):
+    require(entity in catalog(s).get(domain,{}))
+    return Response((Path("domains")/domain/(entity+".csv")).read_bytes(),media_type="text/csv")
+

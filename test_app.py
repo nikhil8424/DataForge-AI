@@ -72,3 +72,20 @@ def test_modules():
             uri="/api/records/"+d+"/"+k
             assert a.post(uri,json={"values":{x:"sample" for x in fields}}).is_success
             assert a.get(uri).json()
+def test_templates():
+    a,b=client(),client()
+    assert len(a.get("/api/catalog").json())==8
+    for domain in ["finance","education","recruitment","real_estate","generic"]:
+        entity=next(iter(domains[domain]["entities"]))
+        sample=a.get("/api/sample/"+domain+"/"+entity)
+        assert a.post("/api/upload",files={"file":("x.csv",sample.content)},data=dict(domain=domain,entity=entity)).is_success
+    assert a.post("/api/upload",files={"file":("x.csv",b"sku\na\n"+b"x\n"*1000)},data=dict(domain="commerce",entity="products")).status_code==400
+    assert a.post("/api/plan",json=dict(plan="Professional")).json()["plan"]=="Professional"
+    assert b.get("/api/metrics").json()["plan"]=="Starter"
+def test_pause(monkeypatch):
+    monkeypatch.setattr("gateway.ready",lambda *a:False)
+    a=client()
+    k=send(a)
+    assert a.post("/api/action/"+k+"/schema",json={}).is_success
+    assert a.get("/api/run/"+k).json()["status"]=="Paused"
+

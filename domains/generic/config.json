@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "records": [
+      "reference",
+      "label",
+      "value"
+    ]
+  },
+  "rules": {
+    "positive": [
+      "price",
+      "amount",
+      "stock",
+      "capacity",
+      "quantity"
+    ],
+    "financial": [
+      "price",
+      "amount"
+    ],
+    "private": [
+      "name",
+      "email",
+      "phone",
+      "address"
+    ]
+  },
+  "vocabulary": {
+    "product": [
+      "product name",
+      "item"
+    ],
+    "price": [
+      "unit price",
+      "mrp"
+    ],
+    "email": [
+      "email address",
+      "mail"
+    ],
+    "name": [
+      "full name"
+    ],
+    "quantity": [
+      "qty"
+    ],
+    "sku": [
+      "product id"
+    ]
+  }
+}
