@@ -15,6 +15,7 @@ export default function Workspace({user,api,logout}:any){
  async function task(fn:()=>Promise<any>){wait(true);err("");try{await fn()}catch(e:any){err(e.message)}finally{wait(false)}}
  useEffect(()=>{task(load)},[])
  async function open(id:string){setRun(await api("run/"+id));nav("Review")}
+ const act=(name:string,data:any={})=>task(async()=>{await api("action/"+run.id+"/"+name,data);await open(run.id);await load()})
  const go=(p:string)=>{err("");nav(p)}
  const total=(k:string)=>runs.reduce((a,r)=>a+(r[k]||0),0)
  const links=[["Overview",LayoutDashboard],["Import data",CloudUpload],["Runs",History],["Script Studio",FileCode2],["AI monitor",Activity],["Plans",Layers],...user.modules.map((x:string)=>[x,Boxes])]
@@ -34,7 +35,16 @@ export default function Workspace({user,api,logout}:any){
  <input type="file" required name="file" accept=".csv,.xlsx,.xls" onChange={e=>key(e.target.value)}/><Button disabled={!file}>Upload and profile</Button></form></section>}
  {page==="Review"&&run&&<><section><h2>{run.name} · {run.score}% quality</h2><p>{run.count} rows · {run.status} · {run.mode} · <a download={run.name} href={"/api/original/"+run.id}>Original file</a></p><Table rows={run.rows}/></section>
  {run.status==="Mapping"&&<section><h2>Confirm columns</h2><p>Initial quality measures completeness. Match each source column or skip it.</p>{Object.entries(run.mapping).map(([k,m]:any)=><div className="line" key={k}><b>{k}</b><span>{run.stats[k].missing} missing · {run.stats[k].unique} unique</span><span>{Math.round(m.confidence*100)}%</span><select value={m.value} onChange={e=>setRun({...run,mapping:{...run.mapping,[k]:{...m,value:e.target.value}}})}><option value="">Skip</option>{run.fields.map((x:string)=><option key={x}>{x}</option>)}</select></div>)}</section>}
- {/* REVIEW */}</>}
+ {run.error&&<p className="error">{run.error}</p>}
+{run.status==="Mapping"&&<section>{run.mode!=="Rules only"&&<Button variant="outline" onClick={()=>act("schema")}>Suggest with AI</Button>}<Button onClick={()=>act("confirm",{mapping:Object.fromEntries(Object.entries(run.mapping).map(([k,m]:any)=>[k,m.value]))})}>Confirm and analyze</Button></section>}
+{["Queued","Paused"].includes(run.status)&&<section><Button onClick={()=>task(()=>open(run.id))}>Refresh</Button><Button onClick={()=>act("resume")}>Resume</Button>{run.status==="Paused"&&<Button onClick={()=>act("local")}>Continue with local results</Button>}</section>}
+{run.status==="Review"&&<section><h2>Review {run.issues.length} findings</h2><p>{run.report}</p>
+<Button onClick={()=>act("decide",Object.fromEntries(run.issues.flatMap((x:any,i:number)=>!x.sensitive&&x.confidence>=.9&&x.new&&x.decision==="Pending"?[[i,{decision:"Approved",new:x.new}]]:[])))}>Approve high confidence (≥90%)</Button>
+{run.issues.map((x:any,i:number)=><div key={i} className="line"><div><b>Row {x.row+1} · {x.field} · {x.decision}</b><p>{x.reason} · {Math.round(100*x.confidence)}% {x.sensitive?"· Individual review":""}</p><code>{x.old||"(blank)"}</code></div>
+<form className="flex flex-wrap" onSubmit={e=>{e.preventDefault();act("decide",{[i]:{decision:"Approved",new:new FormData(e.currentTarget).get("new")||x.new}})}}>{x.merge===null&&<input name="new" key={x.new} defaultValue={x.new} required placeholder="Needs review"/>}<Button>{x.merge===null?"Approve":"Merge"}</Button><Button variant="outline" type="button" onClick={()=>act("decide",{[i]:{decision:"Rejected",new:x.new}})}>Reject</Button></form></div>)}</section>}
+{/* STUDIO */}
+</>}
  {/* EXTRA */}
  </fieldset></article></div>
 }
+

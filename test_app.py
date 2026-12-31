@@ -25,3 +25,14 @@ def test_scope():
     assert b.get("/api/run/"+k).status_code==404
     assert b.get("/api/original/"+k).status_code==404
     assert b.get("/api/runs").json()==[]
+def review(a):
+    k=send(a)
+    m={h:v["value"] for h,v in a.get("/api/run/"+k).json()["mapping"].items()}
+    assert a.post("/api/action/"+k+"/confirm",json={"mapping":m}).is_success
+    return k
+def test_decision():
+    a=client()
+    k=review(a)
+    issues=a.get("/api/run/"+k).json()["issues"]
+    assert any(x["new"]=="45000" for x in issues)
+    assert not a.post("/api/action/"+k+"/decide",json={str(i):dict(decision="Approved",new=x["new"]) for i,x in enumerate(issues)}).is_success

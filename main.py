@@ -101,3 +101,51 @@ def upload(file:UploadFile,domain:str=Form(),entity:str=Form(),mode:str=Form("Ru
 def original(id:str,s=S):
     src=s.get("source",s.get("run",id)["source"])
     return Response(base64.b64decode(src["raw"]),media_type="application/octet-stream")
+from engine import *
+from fastapi import BackgroundTasks
+def work(company,id):
+    with engine.begin() as conn:
+        s=Store(conn,company)
+        r=s.get("run",id,True)
+        if r["status"]!="Queued":return
+        try:
+            run_graph(s,r,r["job"])
+            r.update(status="Mapping" if r["job"]=="schema" else "Review",error="")
+        except Paused as e:r.update(status="Paused",error=str(e))
+        except Exception as e:r.update(status="Paused",error="Job failed: "+type(e).__name__)
+        s.save("run",r,id)
+def queue(s,r,id,job,tasks):
+    r.update(status="Queued",job=job,error="")
+    tasks.add_task(work,s.company,id)
+@app.post("/api/action/{id}/{action}")
+def change(id:str,action:str,d:dict,tasks:BackgroundTasks,s=S):
+    r=s.get("run",id,True)
+    status=r["status"]
+    if action=="resume" and status in ["Paused","Queued"]:queue(s,r,id,r["job"],tasks)
+    elif action=="local" and status=="Paused":
+        r.update(status="Mapping" if r["job"]=="schema" else "Review",error="",mode="Rules only")
+    elif action=="schema" and status=="Mapping":queue(s,r,id,"schema",tasks)
+    elif action=="confirm" and status=="Mapping":
+        m=d["mapping"]
+        values=[v for v in m.values() if v]
+        require(values and set(m)==set(r["mapping"]) and len(values)==len(set(values)) and set(values)<=set(r["fields"]),"Choose a distinct target for each mapped column")
+        rows=mapped(r["rows"],m,r["fields"])
+        issues=detect(rows,domains[r["domain"]])
+        prior={(x["field"],x["old"]):x["new"] for x in reversed(s.all("approved:"+r["entity"]))}
+        for i in issues:
+            if (i["field"],i["old"]) in prior and i["old"] and not i["sensitive"]:
+                i.update(new=prior[i["field"],i["old"]],confidence=1,reason="Previously approved")
+        r.update(rows=rows,confirmed=m,issues=issues,found=len(issues),score=quality(rows,issues),status="Review")
+        if r["mode"]!="Rules only" and issues:queue(s,r,id,"analyze",tasks)
+    elif action=="decide" and status=="Review":
+        for k,v in d.items():
+            require(k.isdigit() and int(k)<len(r["issues"]))
+            item=r["issues"][int(k)]
+            require(v["decision"] in ["Approved","Rejected","Pending"])
+            if len(d)>1:require(not item["sensitive"] and item["confidence"]>=.9 and v["new"]==item["new"])
+            if v["decision"]=="Approved":require(str(v["new"]).strip() or item["merge"] is not None,"Provide a verified replacement first")
+            item.update(decision=v["decision"],new=str(v["new"]))
+    else:advanced(s,r,id,action,d,tasks)
+    s.save("run",r,id)
+    return summary(r)
+def advanced(*args):raise HTTPException(409,"Unavailable action")
