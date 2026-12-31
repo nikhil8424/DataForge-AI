@@ -1,3 +1,4 @@
+from privacy import ensure_safe
 import subprocess, shutil, uuid, json, os, re
 from pathlib import Path
 import duckdb, pandas as pd, sqlglot
@@ -214,6 +215,7 @@ def python(code, rows):
 
 
 def preview(r, lang, code):
+    ensure_safe(code)
     rows = r["rows"]
     out = (python if lang == "Python" else sql)(code, rows)
     if not isinstance(out, list) or len(rows) != len(out):
@@ -229,6 +231,7 @@ def preview(r, lang, code):
                 v = str(v)
             if not isinstance(v, str):
                 raise ValueError("Each output value must be text.")
+            ensure_safe(v)
             if v != a[k]:
                 if not a[k].strip() or not v.strip():
                     raise ValueError()

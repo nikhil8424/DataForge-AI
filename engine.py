@@ -5,7 +5,7 @@ from decimal import Decimal
 
 
 from rules import detect
-from privacy import masked, protect, restore, personal
+from privacy import masked, protect, restore, personal, unsafe
 from collections import defaultdict, Counter
 
 
@@ -108,7 +108,9 @@ def enrich(s, r, agent):
         if r["mode"] != "High Accuracy":
             return
         for x in r["issues"]:
+            if x["field"] in domains[r["domain"]]["rules"]["private"] or personal.search(x["field"]):continue
             if x.get("type") == "Text" and x["field"] != "address":
+                if any(unsafe(protect(x[z],x["field"],names)[0]) for z in ("old","new")):continue
                 groups[
                     (
                         x["field"],
@@ -133,6 +135,7 @@ def enrich(s, r, agent):
         for d in decide(s, agent, dict(values=data), r["mode"]):
             if not d.key.isdigit() or int(d.key) >= len(batch):
                 continue
+            if unsafe(d.reason):continue
             k = batch[int(d.key)]
             f = k[0]
             for i, tokens in groups[k]:

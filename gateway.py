@@ -1,3 +1,4 @@
+from privacy import ensure_safe,unsafe
 from quota import reserve, finish
 import re, os, json, time, hashlib
 from pathlib import Path
@@ -95,6 +96,9 @@ def decode(raw, agent):
     result = getattr(cls.model_validate(data), key)
     if isinstance(result, str):
         result = [Decision(key=key, value=result, reason=result, confidence=1)]
+    for d in result:
+        ensure_safe(d.reason)
+        if agent!="Semantic Cleaning" or "[private]" in d.value.casefold():ensure_safe(d.value)
     return Answer(decisions=result)
 
 
@@ -147,7 +151,8 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
         key = hashlib.sha256((agent + p + m + prompt).encode()).hexdigest()
         for a in s.all("cache"):
             if a["key"] == key:
-                return Answer.model_validate(a["answer"]), p
+                cached=Answer.model_validate(a["answer"])
+                if not unsafe(cached.model_dump()):return cached,p
         keyname, instruction, cls = format_for(agent)
         system = (
             instruction

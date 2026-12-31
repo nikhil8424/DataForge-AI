@@ -61,7 +61,7 @@ def restore(text, tokens):
         return ""
     for k, v in tokens.items():
         text = text.replace(k, v)
-    return text
+    return "" if unsafe(text) else text
 
 
 def masked(v, field=""):
@@ -77,3 +77,10 @@ def safe_header(h):
     ):
         return "[private]"
     return h[:100]
+
+PLACEHOLDER=re.compile(r"\[\s*private\s*\]|\[\[\s*p\s*\d+\s*\]\]",re.I)
+def unsafe(value):
+    return bool(PLACEHOLDER.search(str(value)))
+def ensure_safe(value):
+    if unsafe(value):raise ValueError("Unresolved privacy marker. Supply a verified value.")
+    return value
