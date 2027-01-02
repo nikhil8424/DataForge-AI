@@ -36,6 +36,16 @@ local_ai.py adds two providers, claude and codex, to the same gateway. Masking, 
 
 The sign-in is checked with the program's own status command and remembered for ten minutes. No login is read or stored. A job reads the company's choice when it starts, and the run records which AI answered. The feature is off when VERCEL, OMNI_DISABLE_LIVE=1 or OMNI_LOCAL_AI=0 is set.
 
+## Windows app
+
+desktop.py runs the same backend as one program, without Docker, Python or Node.js. PyInstaller packs it. The website is built as plain files, and the backend serves them itself at 127.0.0.1. Requests that name another host are refused. The window is Microsoft Edge in app mode with its own profile. When the last window closes, the program stops any AI program it started and ends. A step that was cut off is not saved as a failure, so the file goes on at the next start.
+
+One SQLite file replaces PostgreSQL. SQLite has no row locks, so each change takes the write lock when it begins. Quotas work as they do with PostgreSQL. Tables are created at the start, and Alembic is not used. A later version that changes a table therefore needs its own upgrade step for existing data files.
+
+Every start makes a new random key, and only the window gets it. With that key the backend signs in the only person on the computer. With several people it shows the sign-in page. A named lock lets only one copy use the data. A second start asks the running copy for another window. If that copy is just closing, the new start waits and takes over.
+
+Settings come only from the .env file in the data folder. Variables for the hosted version are ignored.
+
 ## Recovery and review
 
 Each job stores its status, pending step, completed graph nodes and current results in the existing tenant-scoped run JSON. Each write commits separately. No migration or volume reset is required. The worker releases the connection before calling the provider or sleeping. A startup scan reads queued IDs and tenant IDs, then dispatches scoped workers. Run one API process locally. A process-local lock prevents duplicate execution within that process. This is not a distributed job lease.

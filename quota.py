@@ -1,16 +1,18 @@
 """Non-tenant operational counters, shared by all jobs using the same free keys."""
 
-from db import engine, uid
+from db import desktop, engine, uid
 from sqlalchemy import text
 import time
 
 
 def reserve(p, minute, day):
-    if engine.dialect.name != "postgresql":
+    postgres = engine.dialect.name == "postgresql"
+    if not postgres and not desktop:
         return "test"
     now = time.time()
     with engine.begin() as c:
-        c.execute(text("SELECT pg_advisory_xact_lock(741202)"))
+        if postgres:  # The Windows app's data file lets in one writer at a time anyway.
+            c.execute(text("SELECT pg_advisory_xact_lock(741202)"))
 
         recent = c.execute(
             text(

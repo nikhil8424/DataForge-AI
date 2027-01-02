@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";
 import { Button } from "./button";
 import { confirmAction } from "./dialog";
-import { aiNames, count, online, title, when } from "./format";
+import { aiNames, count, desktop, online, title, when } from "./format";
 import { Table } from "./table";
 
 const modules = { commerce: "E-commerce", crm: "CRM", supply: "Supply chain" };
@@ -87,7 +87,7 @@ function OwnAI({ owner, api, task }: any) {
         <select name="ai" value={ai.choice} disabled={!owner} onChange={(e) => { const choice = e.target.value; task(async () => setAI(await api("ai", { choice })), "AI choice saved"); }}>
           {Object.entries(choices).map(([k, [name]]) => <option key={k} value={k}>{name}</option>)}
         </select>
-        <small>{choices[ai.choice]?.[1]}</small>
+        <small>{choices[ai.choice]?.[1]}{ai.choice === "web" && ai.file && " It is here: " + ai.file}</small>
       </label>
     </section>
   );
@@ -102,7 +102,7 @@ export function Team({ user, api, task }: any) {
     <>
       <section className="glass panel">
         <div className="panel-head">
-          <div><h2>People in {user.name}</h2><p>Everyone can import, review and edit. The owner manages people, plan and settings.</p></div>
+          <div><h2>People in {user.name}</h2><p>Everyone can import, review and edit. The owner manages people, plan and settings.{desktop && " In the Windows app, an invite link opens on this computer only."}</p></div>
           {owner && <Button onClick={() => task(async () => { const r = await api("team/invite", {}); setLink(location.origin + "/signup?invite=" + encodeURIComponent(r.token)); setCopied(false); await load(); })}><UserPlus size={17} />Create invite link</Button>}
         </div>
         {link && (

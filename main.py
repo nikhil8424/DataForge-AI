@@ -22,7 +22,7 @@ def require(ok, msg="Invalid input", status=400):
 
 @app.middleware("http")
 async def guard(req, call_next):
-    if req.method != "GET" and req.headers.get("x-omni") != "1":
+    if req.method not in ("GET", "HEAD") and req.headers.get("x-omni") != "1":
         return JSONResponse({"detail": "Missing request header"}, 403)
     response = await call_next(req)
     response.headers["Cache-Control"] = "no-store"
@@ -141,6 +141,21 @@ def current(req: Request, c=Depends(connection, scope="function")):
 S = Depends(current, scope="function")
 
 
+def sign_in(c, res, company, email, seconds=86400):
+    token = secrets.token_urlsafe(40)
+    c.execute(
+        sessions.insert().values(
+            company=company,
+            token=digest(token),
+            expires=time.time() + seconds,
+            email=email,
+        )
+    )
+    res.set_cookie(
+        "sid", token, httponly=True, samesite="strict", max_age=seconds, secure=online
+    )
+
+
 @app.post("/api/auth/{action}")
 def auth(
     action: str,
@@ -223,18 +238,7 @@ def auth(
             raise HTTPException(401, "The email or password is not correct.")
         failures.pop(email, None)
         company, role = u.company, u.role
-    token = secrets.token_urlsafe(40)
-    c.execute(
-        sessions.insert().values(
-            company=company,
-            token=digest(token),
-            expires=time.time() + 86400,
-            email=email,
-        )
-    )
-    res.set_cookie(
-        "sid", token, httponly=True, samesite="strict", max_age=86400, secure=online
-    )
+    sign_in(c, res, company, email)
     return Store(c, company, email, role).me()
 
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Download, FileText, Printer, Undo2 } from "lucide-react";
 import { Button } from "./button";
 import { confirmAction } from "./dialog";
-import { aiNames, count, label, online, title, when } from "./format";
+import { aiNames, count, label, languages, title, when } from "./format";
 import { Review } from "./review";
 import { Quality } from "./runs";
 import { Table } from "./table";
@@ -25,7 +25,7 @@ function Studio({ run, act }: any) {
   const changes = run.issues.filter((x: any) => x.reason === "Script preview");
   return (
     <details className="glass panel studio" open={!!run.script || !!run.request || undefined}>
-      <summary><h2>Script Studio</h2><span>Optional. Clean the whole file with {online ? "SQL" : "SQL or Python"}.</span></summary>
+      <summary><h2>Script Studio</h2><span>Optional. Clean the whole file with {languages.join(" or ")}.</span></summary>
       <form
         key={run.script}
         onSubmit={(e) => {
@@ -34,7 +34,7 @@ function Studio({ run, act }: any) {
         }}
       >
         <div className="studio-ask">
-          <label>Language<select name="language" defaultValue={run.language || "SQL"}><option>SQL</option>{!online && <option>Python</option>}</select></label>
+          <label>Language<select name="language" defaultValue={run.language || "SQL"}>{languages.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label>What should change?<input name="request" placeholder="For example: make all product names title case" defaultValue={run.request} /></label>
         </div>
         {run.mode === "Rules only" && (

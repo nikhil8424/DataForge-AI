@@ -60,4 +60,33 @@ Do not regenerate the holdout or reuse it for tuning. The frozen generator refus
 - With the same stand-in service, a signed-out account, a used-up limit, a busy service, no internet and an outdated program each gave a clear message.
 - The real sign-in check found both programs ready. It asks no AI question.
 - accuracy.py --live was checked with simulated answers. It used the free web AIs only.
-- Not tested yet: a real question to Claude or ChatGPT, and this change on PostgreSQL. The frozen 360-row evaluation was not rerun, because the built-in rules did not change.
+- Not tested yet: a real question to Claude or ChatGPT. The frozen 360-row evaluation was not rerun, because the built-in rules did not change.
+
+## Windows app, 2 January 2027
+
+These checks used the finished DataForge-AI.exe, unless a row says otherwise. It had no Docker, Python or Node.js within reach and started with an empty data folder. The AI steps used a stand-in service on the same computer, so no plan was used.
+
+| Check | Result |
+|---|---|
+| Start | Usable after 5 to 10 seconds on this computer, and once after 16 seconds while other work was running. A start picture appears after about one second. |
+| Use | Sign-up, CSV and both Excel formats, an SQL script, duplicates, undo, reports, team invite, settings, desktop and phone size. No errors. |
+| AI | Claude, ChatGPT, and both together in High Accuracy. "Only free web keys" contacted Google and nobody else. |
+| Second start | Signed in automatically, earlier files were there. |
+| Second double-click | Opens another window of the same copy. |
+| Closing | Nothing keeps running and no temporary files stay behind. |
+| Closing during an AI step | The AI program stops. The file went on by itself at the next start. |
+| Closing and opening again at once | The new start waits for the old copy and then works. |
+| Ended by force | The next start works and keeps the data. One folder of unpacked files stays behind. |
+| Shutdown | With the signal that Windows sends at a shutdown, the app stops and removes its unpacked files. At the next start the interrupted file finished by itself. |
+| Unusual folder name | A folder with accents, Hindi letters and symbols works. |
+| Other unusual situations | A port in use, a damaged data file, and no Edge or Chrome each worked or gave a clear message. These three were run from the source code. |
+| Your own sign-in | With this computer's normal settings, Settings found the real Claude Code and Codex on this computer. No question was asked. |
+| Normal double-click | Opens and closes with the computer's own settings, and leaves no extra Edge process. |
+| Virus scan | Windows Defender found nothing. |
+| Contents | No keys and no data inside the file. It was compared with five real keys from this computer. |
+
+- 111 backend tests passed, 11 of them new. The same tests pass without the time zone tables, which are left out of the file.
+- The website version was checked again on PostgreSQL 17, with the settings of the live site and with those of a developer. A new database, a database from the version before, sign-up, import, SQL, approval, download and undo all worked. This found that setting up a new database failed after the change. It is fixed, and a test covers it.
+- The 6 browser checks of the website passed. The Python script step was left out because Docker was off.
+- Every module that the tests load was compared with the packed file. This found a missing part for SQL scripts in an early build. It is fixed.
+- Not tested: another computer, Windows 10, and a real question to Claude or ChatGPT.

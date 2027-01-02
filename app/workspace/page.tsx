@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "../ui/api";
+import { desktop } from "../ui/format";
 import Workspace from "../ui/workspace";
 export default function Page() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function Page() {
       user={user}
       setUser={setUser}
       api={api}
-      logout={() => api("auth/logout", {}).finally(() => router.replace("/"))}
+      logout={() => api("auth/logout", {}).finally(() => router.replace(desktop ? "/login" : "/"))}
     />
   );
 }

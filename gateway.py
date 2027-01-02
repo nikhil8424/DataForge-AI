@@ -3,7 +3,6 @@ from quota import reserve, finish
 import re, os, json, time, hashlib
 from pathlib import Path
 from dotenv import load_dotenv
-from openai import OpenAI, RateLimitError, APIConnectionError, APIStatusError
 from pydantic import BaseModel, Field, ConfigDict
 import local_ai
 
@@ -128,6 +127,8 @@ def ready(p, mode):
 
 
 def client(p):
+    from openai import OpenAI
+
     return OpenAI(
         api_key=os.environ[p.upper() + "_API_KEY"],
         base_url=providers[p][0],
@@ -168,6 +169,9 @@ def credit(s, p):
 
 
 def ask(s, agent, payload, mode="Balanced", route=None):
+    # This library takes over a second to load, so the app starts without it.
+    from openai import RateLimitError, APIConnectionError, APIStatusError
+
     pinned = getattr(s, "provider", "")
     choice = getattr(s, "choice", "auto")
     route = [pinned] if pinned else route or order(choice, agent)

@@ -1,6 +1,6 @@
 """Workspace settings, team members and the activity log."""
 
-import secrets, time
+import os, secrets, time
 from fastapi import APIRouter, Depends
 from db import *
 
@@ -116,6 +116,7 @@ def ai_state(s, fresh=False):
     return dict(
         here=here,
         choice=choice,
+        file=os.path.join(desktop, ".env") if desktop else "",
         programs=[local_ai.describe(p, fresh) for p in local_ai.PROGRAMS] if here else [],
         next=next(
             (p for p in gateway.order(choice, "Schema") if gateway.ready(p, "Balanced")),

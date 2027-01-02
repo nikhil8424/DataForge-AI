@@ -101,10 +101,42 @@ def find(p):
     return shutil.which(p, path=os.pathsep.join(map(str, folders)))
 
 
+windows = os.name == "nt"
+hidden = dict(creationflags=subprocess.CREATE_NO_WINDOW) if windows else {}
+running = {}  # each program and its temporary folder
+closing = threading.Event()
+
+
+def stop(process):
+    """Stop a program and everything it started."""
+    if windows:
+        tree = ["taskkill", "/F", "/T", "/PID", str(process.pid)]
+        subprocess.run(tree, capture_output=True, **hidden)
+    else:
+        os.killpg(process.pid, signal.SIGKILL)
+
+
+def stop_all():
+    """The app is closing. A step cut off here is asked again at the next start."""
+    closing.set()
+    for process, folder in list(running.items()):
+        stop(process)
+        for _ in range(20):
+            if not folder or not os.path.exists(folder):
+                break
+            shutil.rmtree(folder, ignore_errors=True)
+            time.sleep(0.05)
+
+
+def hold():
+    """While the app closes, start nothing new and report no failure it caused."""
+    while closing.is_set():
+        time.sleep(0.1)
+
+
 def run(command, text="", seconds=20, folder=None):
-    """Run a program without a window. When time is up, stop it and everything it started."""
-    windows = os.name == "nt"
-    hidden = dict(creationflags=subprocess.CREATE_NO_WINDOW) if windows else {}
+    """Run a program without a window. When time is up, stop it."""
+    hold()
     process = subprocess.Popen(
         command,
         cwd=folder,
@@ -120,16 +152,16 @@ def run(command, text="", seconds=20, folder=None):
         start_new_session=not windows,
         **hidden,
     )
+    running[process] = folder
     try:
         found = process.communicate(text.encode("utf8"), timeout=seconds)
     except subprocess.TimeoutExpired:
-        if windows:
-            stop = ["taskkill", "/F", "/T", "/PID", str(process.pid)]
-            subprocess.run(stop, capture_output=True, **hidden)
-        else:
-            os.killpg(process.pid, signal.SIGKILL)
+        stop(process)
         process.communicate()
         raise
+    finally:
+        hold()
+        running.pop(process, None)
     return process.returncode, *[x.decode("utf8", "replace") for x in found]
 
 

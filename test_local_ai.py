@@ -1,6 +1,6 @@
 """Claude and ChatGPT on this computer. Stand-in programs replace the real ones."""
 
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, threading, time
 from pathlib import Path
 from types import SimpleNamespace as N
 import pytest
@@ -251,6 +251,34 @@ def test_a_slow_program_is_stopped_with_everything_it_started(pc, monkeypatch):
             break
         time.sleep(0.1)
     assert not alive(child)
+
+
+def test_closing_the_app_stops_the_work_and_reports_no_failure(pc):
+    pc.set(claude=dict(sleep=True))
+    assert local_ai.ready("claude")
+    ended = []
+
+    def work():
+        try:
+            local_ai.ask("claude", "Fast", "Rules", "{}", {})
+        except local_ai.Problem as e:
+            ended.append(e)
+
+    job = threading.Thread(target=work)
+    job.start()
+    while not (pc.folder / "child.txt").exists():
+        time.sleep(0.1)
+    time.sleep(0.2)
+    child = int((pc.folder / "child.txt").read_text())
+    try:
+        local_ai.stop_all()
+        assert not alive(child) and not os.path.exists(pc.calls[0]["folder"])
+        time.sleep(0.5)
+        assert not ended  # A failure here would be saved as the file's result.
+    finally:
+        local_ai.closing.clear()
+        job.join()
+    assert ended
 
 
 def test_order_follows_the_choice(pc, monkeypatch):

@@ -12,6 +12,8 @@ uploads/
 *.db
 *.tsbuildinfo
 .next*/
+build/
+dist/
 playwright-report/
 
 test-results/

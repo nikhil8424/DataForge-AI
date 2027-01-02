@@ -2,7 +2,10 @@
 .env.*
 .venv
 node_modules
-.next
+.next*
+build
+dist
+windows
 *.log
 test-results
 samples

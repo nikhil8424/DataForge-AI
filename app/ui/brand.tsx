@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { desktop } from "./format";
 export function Mark() {
   return (
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
@@ -8,7 +9,7 @@ export function Mark() {
     </svg>
   );
 }
-export function Brand({ href = "/" }: { href?: string }) {
+export function Brand({ href = desktop ? "/workspace" : "/" }: { href?: string }) {
   return (
     <Link href={href} className="brand">
       <Mark /> DataForge-AI

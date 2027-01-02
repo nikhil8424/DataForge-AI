@@ -138,9 +138,9 @@ def sql(code, rows):
 
 
 def python(code, rows):
-    if os.getenv("VERCEL"):
+    if os.getenv("VERCEL") or os.getenv("OMNI_DESKTOP"):
         raise RuntimeError(
-            "Python scripts need Docker, so they only run in the version on your own computer. Use SQL here."
+            "Python scripts need Docker, so they only run in the developer version on your own computer. Use SQL here."
         )
     docker = shutil.which("docker") or str(
         Path.home() / "AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"

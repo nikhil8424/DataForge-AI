@@ -2,6 +2,28 @@
 
 The short version is in the [README](../README.md). This page holds the finer details. Run every command from the project's main folder.
 
+## Windows app
+
+`DataForge-AI.exe` is the same app packed into one file of 78 MB. It needs 64-bit Windows 10 or 11. It opens in its own window through Microsoft Edge, which is part of Windows, or through Chrome. Without either it uses your normal browser.
+
+| Topic | What to know |
+|---|---|
+| Starting | The file unpacks itself every time, so a start takes 5 to 10 seconds. A slower or busy computer needs longer. |
+| Your data | Everything is in `%LOCALAPPDATA%\DataForge-AI`. Paste that into the address bar of File Explorer to open it. |
+| Backup | Close the app and copy `data.db` from that folder. |
+| Start again from zero | Close the app and delete that folder. This deletes all workspaces on this computer. |
+| Settings | Keys and options are in the `.env` file in the same folder. Restart the app after a change. |
+| Signing in | Automatic while the computer has one account. With two or more, each person uses a password. Anyone who uses your Windows account can open the app. |
+| Team invites | A link opens on this computer only, because the app cannot be reached from another one. |
+| Scripts | SQL only. Python scripts need Docker and the developer version. |
+| Closing during AI work | The AI program is stopped at once. The file goes on by itself at the next start, and the step that was cut off is asked again. |
+| Ending it by force | Your data is safe. About 130 MB of unpacked files can stay behind in `%TEMP%`, in a folder named `_MEI` and a number. Delete it while the app is closed. |
+| Problems | The reason for a failed start is in `app.log` in the same folder. |
+
+**The Windows warning.** "Windows protected your PC" can appear for a downloaded program that is not signed. Choose **More info**, then **Run anyway**. A file signed with a paid certificate gets this warning less often. Some virus scanners also distrust files that unpack themselves.
+
+**Make the file.** `.\build-exe.ps1` needs Python and Node.js, but not Docker. Close the running website first. It takes a few minutes and writes `dist\DataForge-AI.exe`. The file has no keys and no data in it, so it can be copied to another computer.
+
 ## Your own Claude or ChatGPT
 
 This works only when DataForge-AI runs on your own computer. The steps to turn it on are in the [README](../README.md#turn-on-ai).

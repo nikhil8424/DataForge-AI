@@ -27,6 +27,7 @@ A college GenAI project on *Automated Data Cleaning and Quality Remediation*.
 - **Understands Indian formats** such as `INR 45k`, `1.5 lakh` and quintals
 - **AI with limits:** emails, phone numbers and customer names are masked before AI is used, and AI can only suggest
 - **Your own Claude or ChatGPT:** on your own computer it can use the Claude Code or Codex program you already have, with your own account
+- **Windows app:** one file that runs the whole app on your computer, with nothing else to install
 - **Script Studio:** clean a whole file with SQL or Python, tested on a copy first
 - **Business modules:** E-commerce, CRM and Supply chain
 - **Teams:** invite links, owner and member roles, and an activity log
@@ -40,10 +41,28 @@ A college GenAI project on *Automated Data Cleaning and Quality Remediation*.
 | Backend | Python, FastAPI, SQLAlchemy, Alembic |
 | Data cleaning | Pandas, RapidFuzz, DuckDB |
 | AI | LangGraph agents with your own Claude or ChatGPT, or Google Gemini (Groq and OpenRouter optional) |
-| Database | PostgreSQL |
+| Database | PostgreSQL, or one SQLite file in the Windows app |
 | Hosting | Vercel and Neon |
 
 ## Run it on your computer
+
+There are two ways. Both keep your data on your computer.
+
+### As a Windows app
+
+`DataForge-AI.exe` is one file for Windows 10 and 11. It needs no Docker, Python or Node.js. Double-click it and the app opens in its own window after 5 to 10 seconds. Close the window to stop it.
+
+- **The first time**, Windows may say "Windows protected your PC", because the file is not signed. Choose **More info**, then **Run anyway**.
+- **Your data** stays in the folder `%LOCALAPPDATA%\DataForge-AI`. While there is one account on the computer, you are signed in automatically.
+- **Scripts:** SQL works. Python scripts need Docker, so they only run in the developer version.
+
+The file is too big for this repository. To make it, install Python and Node.js and run this from the project folder. It takes a few minutes, and the file appears in the `dist` folder.
+
+```powershell
+.\build-exe.ps1
+```
+
+### As a developer
 
 You need Windows, [Docker Desktop](https://www.docker.com/products/docker-desktop/), Python and Node.js. Start Docker Desktop, then run this in PowerShell from the project folder:
 
@@ -70,7 +89,7 @@ DataForge-AI finds the program by itself. **Settings** shows if it is ready and 
 
 <img src="documentation/images/own-ai.png" alt="Your own Claude or ChatGPT in Settings" width="480">
 
-**Use a free key.** Add a free Gemini key to the `.env` file, set `GEMINI_FREE_TIER=1`, and restart. Never commit `.env`.
+**Use a free key.** Add a free Gemini key to the `.env` file, set `GEMINI_FREE_TIER=1`, and restart. In the Windows app this file is in the data folder. Never commit `.env`.
 
 ## Test it
 
@@ -116,6 +135,7 @@ The live site differs from the local version in four ways: uploads are limited t
 | `engine.py`, `gateway.py`, `jobs.py` | AI agents, providers and background work |
 | `local_ai.py` | Uses your own Claude or ChatGPT on this computer |
 | `sandbox.py` | Safe script runs |
+| `desktop.py`, `windows/`, `build-exe.ps1` | The Windows app |
 | `domains/` | Settings for each business area |
 | `migrations/` | Database changes |
 | `samples/`, `public/` | Sample files |

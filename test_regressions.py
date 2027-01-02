@@ -1,7 +1,7 @@
 import os
 
 os.environ["TEST_DB"] = "sqlite://"
-import gateway as g, engine as e, pytest, httpx
+import gateway as g, engine as e, openai, pytest, httpx
 from types import SimpleNamespace as N
 from privacy import protect, restore
 from rules import number
@@ -130,11 +130,11 @@ def test_response_keys(monkeypatch):
 def test_busy(monkeypatch, status):
     req = httpx.Request("POST", "https://example.org")
     err = (
-        g.APIStatusError(
+        openai.APIStatusError(
             "busy", response=httpx.Response(status, request=req), body=None
         )
         if status
-        else g.APIConnectionError(request=req)
+        else openai.APIConnectionError(request=req)
     )
     s, log = fake_gateway(monkeypatch, iter([err] * 4))
     with pytest.raises(g.Paused, match="busy"):
@@ -191,3 +191,16 @@ def test_separate_accuracy():
         and report["false_flags"] == 1
         and report["review_correct"] == 1
     )
+
+
+def test_a_new_database_can_be_set_up(tmp_path):
+    import subprocess, sys
+
+    env = dict(os.environ, TEST_DB="sqlite:///" + (tmp_path / "new.db").as_posix())
+    done = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
