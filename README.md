@@ -4,7 +4,7 @@
 
 DataForge-AI finds mistakes in business spreadsheets, suggests a fix for each one with a reason, and changes nothing until a person approves. The clean rows then open in working product, customer and order screens.
 
-**[Open the live site](https://dataforge-ai-silk.vercel.app)** (please use sample data only)
+**[Open the live site](https://dataforge-ai-silk.vercel.app)** (please use sample data only) or **[download the Windows app](https://github.com/nikhil8424/DataForge-AI/releases/latest/download/DataForge-AI.exe)**
 
 ![DataForge-AI home page](documentation/images/home.png)
 
@@ -50,13 +50,13 @@ There are two ways. Both keep your data on your computer.
 
 ### As a Windows app
 
-`DataForge-AI.exe` is one file for Windows 10 and 11. It needs no Docker, Python or Node.js. Double-click it and the app opens in its own window after 5 to 10 seconds. Close the window to stop it.
+**[Download DataForge-AI.exe](https://github.com/nikhil8424/DataForge-AI/releases/latest/download/DataForge-AI.exe)** (78 MB). It is one file for Windows 10 and 11. It needs no Docker, Python or Node.js. Double-click it and the app opens in its own window after 5 to 10 seconds. Close the window to stop it.
 
-- **The first time**, Windows may say "Windows protected your PC", because the file is not signed. Choose **More info**, then **Run anyway**.
+- **The first time**, you may see a warning, because the file is not signed. In the browser choose **Keep**. When Windows says "Windows protected your PC", choose **More info**, then **Run anyway**.
 - **Your data** stays in the folder `%LOCALAPPDATA%\DataForge-AI`. While there is one account on the computer, you are signed in automatically.
 - **Scripts:** SQL works. Python scripts need Docker, so they only run in the developer version.
 
-The file is too big for this repository. To make it, install Python and Node.js and run this from the project folder. It takes a few minutes, and the file appears in the `dist` folder.
+To make the file yourself, install Python and Node.js and run this from the project folder. It takes a few minutes, and the file appears in the `dist` folder.
 
 ```powershell
 .\build-exe.ps1

@@ -17,4 +17,6 @@ try{
 }
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --log-level WARN --distpath dist --workpath build windows\DataForge-AI.spec
 if($LASTEXITCODE){throw "Packing failed"}
+.\.venv\Scripts\python.exe windows\licenses.py
+if($LASTEXITCODE){throw "The list of licences failed"}
 Get-Item dist\DataForge-AI.exe | ForEach-Object {"$($_.FullName) ($([math]::Round($_.Length/1MB)) MB)"}

@@ -20,9 +20,11 @@ The short version is in the [README](../README.md). This page holds the finer de
 | Ending it by force | Your data is safe. About 130 MB of unpacked files can stay behind in `%TEMP%`, in a folder named `_MEI` and a number. Delete it while the app is closed. |
 | Problems | The reason for a failed start is in `app.log` in the same folder. |
 
-**The Windows warning.** "Windows protected your PC" can appear for a downloaded program that is not signed. Choose **More info**, then **Run anyway**. A file signed with a paid certificate gets this warning less often. Some virus scanners also distrust files that unpack themselves.
+**The Windows warning.** "Windows protected your PC" can appear for a downloaded program that is not signed. Choose **More info**, then **Run anyway**. The browser may ask before that, so choose **Keep**. A file signed with a paid certificate gets this warning less often. Some virus scanners also distrust files that unpack themselves.
 
-**Make the file.** `.\build-exe.ps1` needs Python and Node.js, but not Docker. Close the running website first. It takes a few minutes and writes `dist\DataForge-AI.exe`. The file has no keys and no data in it, so it can be copied to another computer.
+**Make the file.** `.\build-exe.ps1` needs Python and Node.js, but not Docker. Close the running website first. It takes a few minutes and writes `dist\DataForge-AI.exe`, and `dist\LICENSES.txt` with the licences of the open-source parts inside. The file has no keys and no data in it, so it can be copied to another computer.
+
+**Publish a new version.** Create a release on GitHub and add both files from the `dist` folder. The download buttons on the website and in the README always open the newest release, so keep the name `DataForge-AI.exe`.
 
 ## Your own Claude or ChatGPT
 

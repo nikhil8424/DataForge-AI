@@ -66,7 +66,7 @@ function OwnAI({ owner, api, task }: any) {
   if (online) return (
     <section className="glass panel">
       <h2>Your own Claude or ChatGPT</h2>
-      <p>You can use these when DataForge-AI runs on your own computer. A website cannot start programs on your computer, so this site uses a free web AI. <a href="https://github.com/nikhil8424/DataForge-AI#run-it-on-your-computer" target="_blank" rel="noopener">How to run it yourself</a></p>
+      <p>You can use these in the Windows app. A website cannot start programs on your computer, so this site uses a free web AI. <a href="/#windows" target="_blank" rel="noopener">Get the Windows app</a></p>
     </section>
   );
   if (!ai?.here) return null;

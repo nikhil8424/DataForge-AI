@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Boxes, Check, Contact, FileCode2, History, ShieldCheck, ShoppingBag, Undo2, UserCheck, Users } from "lucide-react";
+import { ArrowRight, Boxes, Check, Contact, Download, FileCode2, History, ShieldCheck, ShoppingBag, Undo2, UserCheck, Users } from "lucide-react";
 import { maxMB } from "./format";
 import { Brand } from "./brand";
 import { Button } from "./button";
@@ -8,6 +8,7 @@ import { Lens } from "./lens";
 import { useLiquid } from "./liquid";
 import { ThemeButton } from "./theme";
 
+const windowsApp = "https://github.com/nikhil8424/DataForge-AI/releases/latest/download/DataForge-AI.exe";
 const steps = [
   ["Upload a file", "Drop in a CSV or Excel sheet. Your original is stored untouched."],
   ["Match the columns", "“Rate” becomes price, “Town” becomes city. Correct anything that looks wrong."],
@@ -29,7 +30,7 @@ const faq = [
   ["What does the AI see?", "Emails, phone numbers and customer names are masked first. Product names, categories, cities and numbers are sent so they can be checked. The masking can miss details in unusual columns, so use sample data in this demo."],
   ["What happens when the answer isn’t in the file?", "It is marked “needs review”. A missing phone number stays missing until you fill it in."],
   ["Which files can I use?", `CSV and Excel files up to ${maxMB} MB and 100 columns.`],
-  ["Can I use my own Claude or ChatGPT?", "Yes, when you run DataForge-AI on your own computer. It finds Claude Code or Codex there and uses it with your own account, so no key is needed. The website cannot do this, because a website cannot start programs on your computer."],
+  ["Can I use my own Claude or ChatGPT?", "Yes, in the Windows app. It finds Claude Code or Codex on your computer and uses it with your own account, so no key is needed. The website cannot do this, because a website cannot start programs on your computer."],
   ["Can I use it without AI?", "Yes. “Rules only” mode fixes prices, units, dates and known spellings without making any AI calls."],
 ];
 export function Landing() {
@@ -41,6 +42,7 @@ export function Landing() {
         <nav aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#modules">Modules</a>
+          <a href="#windows">Windows app</a>
           <a href="#pricing">Pricing</a>
           <a href="#questions">Questions</a>
         </nav>
@@ -59,6 +61,7 @@ export function Landing() {
             <Button asChild className="big"><Link href="/signup">Clean your first file <ArrowRight size={18} /></Link></Button>
             <Button asChild variant="outline" className="big"><a href="#how">See how it works</a></Button>
           </div>
+          <p className="also"><a href="#windows">Also available as a Windows app</a></p>
           <Lens />
         </section>
 
@@ -100,6 +103,20 @@ export function Landing() {
             We tested the built-in rules on 360 made-up rows with 240 planted mistakes. They found 221 of them, and all 130 fixes they suggested were right.
             They also flagged 30 correct values for a second look, which is why you always get the final say.
           </p>
+        </section>
+
+        <section id="windows" className="band split">
+          <div>
+            <h2>The whole app in one Windows file</h2>
+            <p>Double-click it and DataForge-AI opens in its own window on your computer. There is nothing else to install.</p>
+            <p>Your files are stored on your computer only. If you use AI, the values it should check are sent to it, with contact details masked first.</p>
+          </div>
+          <div className="glass plan">
+            <h3>DataForge-AI for Windows</h3>
+            <ul>{["Windows 10 and 11", "One file, 78 MB", "SQL scripts, but no Python scripts"].map((x) => <li key={x}><Check size={17} />{x}</li>)}</ul>
+            <Button asChild><a href={windowsApp}><Download size={18} />Download for Windows</a></Button>
+            <small>The file is not signed, so you may see a warning. In the browser choose “Keep”. In Windows choose “More info”, then “Run anyway”.</small>
+          </div>
         </section>
 
         <section id="pricing" className="band">

@@ -169,6 +169,7 @@ textarea { min-height: 190px; font: 0.9rem/1.6 var(--mono); }
 .hero { padding: 84px 0 70px; text-align: center; }
 .hero h1 { font-size: clamp(2.7rem, 7.4vw, 5.6rem); line-height: 1; letter-spacing: -0.045em; font-weight: 700; }
 .hero > p { max-width: 36em; margin: 24px auto 30px; font-size: 1.18rem; }
+.hero .also { margin: 18px auto 0; font-size: 1rem; }
 .lens-figure { margin-top: 56px; }
 .lens-figure figcaption { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
 .stage { --lw: 46%; --lh: 58%; position: relative; border-radius: 30px; overflow: hidden; text-align: left; font: 500 clamp(0.72rem, 1.45vw, 1rem)/1.3 var(--mono); touch-action: pan-y; box-shadow: var(--shade); border: 1px solid var(--edge-low); }
@@ -421,13 +422,13 @@ tr:last-child td { border-bottom: 0; }
   .decide .btn:first-of-type { grid-column: 1; }
   .decide .btn:last-of-type { grid-column: 3; }
 }
+@media (max-width: 1023px) { .site-nav nav { display: none; } }
 @media (max-width: 900px) {
   .shell { display: block; padding: 10px; }
   .only-phone { display: inline-grid; }
   .side { position: fixed; top: 10px; left: 10px; width: min(300px, calc(100vw - 60px)); height: calc(100dvh - 20px); visibility: hidden; transform: translateX(-110%); transition: transform 0.25s, visibility 0.25s; background: color-mix(in srgb, var(--solid) 90%, transparent); }
   .side.open { transform: none; visibility: visible; }
   .topbar { padding-left: 10px; top: 10px; }
-  .site-nav nav { display: none; }
   .steps, .control-grid { grid-template-columns: 1fr 1fr; }
   .split, .faq, .proof, .auth-grid, .welcome, .stats { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .auth-grid { justify-items: center; }
