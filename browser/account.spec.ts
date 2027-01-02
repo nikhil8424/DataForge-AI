@@ -104,6 +104,14 @@ for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     await expect(page.getByText(/of 25,000 records used/)).toBeVisible();
     await check("plans");
     await menu("Settings");
+    await expect(page.getByText("Ready. It uses your own Claude account.")).toBeVisible();
+    await expect(page.getByText("Codex is not installed on this computer.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "How to install" })).toHaveAttribute("href", /^https:\/\//);
+    await page.locator("[name=ai]").selectOption("claude");
+    await expect(page.getByText("AI choice saved")).toBeVisible();
+    await button("Check again").click();
+    await expect(page.locator("fieldset.page")).toBeEnabled();
+    await expect(page.locator("[name=ai]")).toHaveValue("claude");
     await page.locator("[name=name]").fill("Kiran Traders");
     await button("Save changes").click();
     await expect(page.locator(".me b")).toHaveText("Kiran Traders");

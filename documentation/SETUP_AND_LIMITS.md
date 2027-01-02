@@ -2,15 +2,51 @@
 
 The short version is in the [README](../README.md). This page holds the finer details. Run every command from the project's main folder.
 
+## Your own Claude or ChatGPT
+
+This works only when DataForge-AI runs on your own computer. The steps to turn it on are in the [README](../README.md#turn-on-ai).
+
+**Your data and your login**
+
+- For each AI step the app starts Claude Code or Codex in an empty temporary folder, hands it the masked data and reads the answer. The folder is then deleted.
+- The program uses the login you already made. DataForge-AI never reads, copies or stores it.
+- The AI gets no tools for opening files or running commands, so text inside a spreadsheet cannot make it do that.
+- Your personal Claude settings and notes are not used. Codex can still see a personal AGENTS.md file, so it is told to ignore it.
+
+**Which AI is used.** Choose in Settings:
+
+| Choice | What it does |
+|---|---|
+| Automatic | Tries Claude first, then ChatGPT, then a free web key. |
+| Only Claude or Only ChatGPT | Never sends your data to another AI. If it is not available, the file pauses and shows why. |
+| Only free web keys | Never touches your own plan. |
+
+In High Accuracy the second check goes to the other program when both are ready.
+
+**What it costs.** Each file uses part of your plan's normal limit. If the program is signed in with an API key, every call is charged to that key. Settings tells you which one it is.
+
+**Optional settings in .env.** Restart after changing them.
+
+| Setting | Meaning |
+|---|---|
+| OMNI_LOCAL_AI=0 | Switches this off. Do this if other people use your copy, because their files would use your plan. |
+| CLAUDE_MODEL | Another Claude model. Normally Haiku for Fast and Sonnet for the rest. |
+| CODEX_MODEL | Another ChatGPT model. Normally Codex chooses. |
+
+**If you offer this app to other people.** The simple case is you, with your own account, on your own computer. For other people, read the rules first:
+
+- Anthropic lets a product run the unmodified Claude Code if each person signs in with their own account and you accept its commercial terms. The [same page](https://code.claude.com/docs/en/legal-and-compliance) also says developers should use API keys and may not send requests through people's Claude plans. It does not say which rule covers an app like this, so ask Anthropic first.
+- OpenAI has an official way for open-source apps on a person's own computer to use their ChatGPT plan, called [Sign in with ChatGPT](https://developers.openai.com/siwc/quickstart). It does not need Codex. It is a preview and is not built here. A hosted website has to apply first.
+
 ## AI configuration
 
-Edit local .env in a text editor. Keep DB_PASSWORD unchanged and never share or commit credentials. Use free accounts only. Set the appropriate API keys and set GROQ_FREE_TIER or GEMINI_FREE_TIER to 1 only after confirming the account has no paid billing. OpenRouter is restricted to openrouter/free. The application cannot inspect your billing agreement. [Google pricing](https://ai.google.dev/gemini-api/docs/pricing) lists gemini-3.5-flash-lite with a free tier. Model availability depends on account and region. Update the allowed models in gateway.py only after checking pricing. Restart the backend after editing .env.
+This part is about the free web keys. Edit local .env in a text editor. Keep DB_PASSWORD unchanged and never share or commit credentials. Use free accounts only. Set the appropriate API keys and set GROQ_FREE_TIER or GEMINI_FREE_TIER to 1 only after confirming the account has no paid billing. OpenRouter is restricted to openrouter/free. The application cannot inspect your billing agreement. [Google pricing](https://ai.google.dev/gemini-api/docs/pricing) lists gemini-3.5-flash-lite with a free tier. Model availability depends on account and region. Update the allowed models in gateway.py only after checking pricing. Restart the backend after editing .env.
 
 ```powershell
 .\.venv\Scripts\python.exe gateway.py
 ```
 
-The diagnostic lists available models and sends one small completion per configured provider. It is separate from the in-app usage dashboard. Fast defaults to the smaller Groq model. Balanced prefers the larger one for reviews. High Accuracy prefers another provider for important decisions. With only one provider it requests an independent second pass labeled same-provider review. See routing.json for limits and preferences. The free account limits are project-specific. Check [Google AI Studio](https://aistudio.google.com/rate-limit) before changing routing.json. Successful batches are cached by company. The worker executes queued database jobs in the API process. Startup recovers queued jobs from the last durable step. A short-term request limit waits automatically. A paused run can be resumed after the provider recovers. Estimates are rough and exclude retries.
+The diagnostic lists available models and sends one small completion per configured provider. For Claude and ChatGPT it only shows the sign-in and sends nothing. It is separate from the in-app usage dashboard. Fast defaults to the smaller Groq model. Balanced prefers the larger one for reviews. High Accuracy prefers another provider for important decisions. With only one provider it requests an independent second pass labeled same-provider review. See routing.json for limits and preferences. The free account limits are project-specific. Check [Google AI Studio](https://aistudio.google.com/rate-limit) before changing routing.json. Successful batches are cached by company. The worker executes queued database jobs in the API process. Startup recovers queued jobs from the last durable step. A short-term request limit waits automatically. A paused run can be resumed after the provider recovers. Estimates are rough and exclude retries.
 
 ## Verification and demonstration
 
@@ -23,7 +59,7 @@ The diagnostic lists available models and sends one small completion per configu
 .\check-browser.ps1
 ```
 
-Verification runs offline tests with SQLite and fake provider responses, applies PostgreSQL migrations, checks the unauthenticated API and checks TypeScript. Smoke requires both servers and creates a disposable isolated company with a random login. Its imported records are rolled back. The account and audit trail remain in the local database. For the real comparison run `.\.venv\Scripts\python.exe accuracy.py --final --live` with a confirmed free Gemini account. A configured second provider enables the additional comparison. This consumes quota. The single-provider benchmark pins one provider. Multi-provider uses High Accuracy.
+Verification runs offline tests with SQLite and fake provider responses, applies PostgreSQL migrations, checks the unauthenticated API and checks TypeScript. Smoke requires both servers and creates a disposable isolated company with a random login. Its imported records are rolled back. The account and audit trail remain in the local database. For the real comparison run `.\.venv\Scripts\python.exe accuracy.py --final --live` with a confirmed free Gemini account. A configured second provider enables the additional comparison. This consumes quota. It compares the free web AIs only and never uses your Claude or ChatGPT plan. The single-provider benchmark pins one provider. Multi-provider uses High Accuracy.
 
 [View the benchmark output](../accuracy.json). Mapping accuracy measures correct source-to-target assignments. Precision and recall compare unique flagged cells against the answer key. Fix accuracy counts exact proposed replacements over all seeded errors, including abstentions. The benchmark has disjoint development and final draws with 80 products, 80 customers and 80 orders each. Each file has its own keyed bad cells and a clean reference CSV. The final set is synthetic. The answer key is read after prediction. An exact replacement counts as correct only at the expected row and canonical field. A cell with two findings is counted once. Metrics are pooled across files. Running without --final writes development.json. Automated browser testing requires Chrome and a running app. It uses a temporary database and simulated AI answers, so your own data and AI quota are not touched. It does not establish real-world model performance. Negative prices and missing values deliberately require review.
 

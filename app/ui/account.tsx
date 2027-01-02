@@ -2,10 +2,17 @@ import { useEffect, useState } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";
 import { Button } from "./button";
 import { confirmAction } from "./dialog";
-import { count, title, when } from "./format";
+import { aiNames, count, online, title, when } from "./format";
 import { Table } from "./table";
 
 const modules = { commerce: "E-commerce", crm: "CRM", supply: "Supply chain" };
+const choices: Record<string, [string, string]> = {
+  auto: ["Automatic", "Tries Claude first, then ChatGPT, then a free web key. This uses some of your own plan."],
+  claude: ["Only Claude", "Uses some of your Claude plan. Your data is never sent to another AI."],
+  codex: ["Only ChatGPT", "Uses some of your ChatGPT plan. Your data is never sent to another AI."],
+  web: ["Only free web keys", "Uses the free keys in the .env file. Your own plan is not touched."],
+};
+const states: Record<string, string> = { ready: "Ready", signed_out: "Signed out", missing: "Not installed", old: "Update needed" };
 const prices: Record<string, string> = { Starter: "₹0", Professional: "₹1,499", Enterprise: "₹7,999" };
 
 export function Settings({ user, setUser, api, task }: any) {
@@ -30,6 +37,7 @@ export function Settings({ user, setUser, api, task }: any) {
           {owner && <div className="row end"><Button>Save changes</Button></div>}
         </form>
       </section>
+      <OwnAI owner={owner} api={api} task={task} />
       <section className="glass panel">
         <h2>Your password</h2>
         <form onSubmit={(e) => {
@@ -49,6 +57,39 @@ export function Settings({ user, setUser, api, task }: any) {
         <Button variant="outline" onClick={() => task(() => api("signout-others", {}), "Signed out on all other devices")}>Sign out other devices</Button>
       </section>
     </div>
+  );
+}
+function OwnAI({ owner, api, task }: any) {
+  const [ai, setAI] = useState<any>();
+  const load = async (fresh = false) => setAI(await api("ai" + (fresh ? "?fresh=1" : "")));
+  useEffect(() => { if (!online) task(() => load()); }, []);
+  if (online) return (
+    <section className="glass panel">
+      <h2>Your own Claude or ChatGPT</h2>
+      <p>You can use these when DataForge-AI runs on your own computer. A website cannot start programs on your computer, so this site uses a free web AI. <a href="https://github.com/nikhil8424/DataForge-AI#run-it-on-your-computer" target="_blank" rel="noopener">How to run it yourself</a></p>
+    </section>
+  );
+  if (!ai?.here) return null;
+  return (
+    <section className="glass panel">
+      <h2>Your own Claude or ChatGPT</h2>
+      <p>If one is set up on this computer, DataForge-AI uses it with your own account. No key is needed.</p>
+      <ul className="plain people">
+        {ai.programs.map((p: any) => (
+          <li key={p.id}>
+            <span><b>{p.name}</b><small>{p.text}{p.state === "missing" && <> <a href={p.link} target="_blank" rel="noopener">How to install</a></>}</small></span>
+            <div><span className={"status " + (p.state === "ready" ? "status-applied" : "")}>{states[p.state]}</span></div>
+          </li>
+        ))}
+      </ul>
+      <div className="row end my-3"><Button variant="outline" onClick={() => task(() => load(true), "Checked again")}>Check again</Button></div>
+      <label>Which AI should check your files?
+        <select name="ai" value={ai.choice} disabled={!owner} onChange={(e) => { const choice = e.target.value; task(async () => setAI(await api("ai", { choice })), "AI choice saved"); }}>
+          {Object.entries(choices).map(([k, [name]]) => <option key={k} value={k}>{name}</option>)}
+        </select>
+        <small>{choices[ai.choice]?.[1]}</small>
+      </label>
+    </section>
   );
 }
 export function Team({ user, api, task }: any) {
@@ -141,22 +182,21 @@ export function Plans({ user, metrics, setMetrics, api, task }: any) {
   );
 }
 export function Monitor({ metrics }: any) {
-  const names: Record<string, string> = { gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter" };
   return (
     <>
       <div className="providers">
         {metrics.providers.map((p: any) => (
           <section key={p.provider} className="glass panel">
-            <div className="panel-head"><h2>{names[p.provider] || title(p.provider)}</h2><span className={"status " + (p.configured ? "status-applied" : "")}>{p.configured ? "Connected" : "Not connected"}</span></div>
+            <div className="panel-head"><h2>{aiNames[p.provider] || title(p.provider)}</h2><span className={"status " + (p.configured ? "status-applied" : "")}>{p.configured ? "Connected" : "Not connected"}</span></div>
             {p.calls ? (
               <dl className="mini"><div><dt>Calls</dt><dd>{count(p.calls)}</dd></div><div><dt>Worked</dt><dd>{p.success}</dd></div><div><dt>Average time</dt><dd>{(p.avg_ms / 1000).toFixed(1)} s</dd></div><div><dt>Tokens</dt><dd>{count(p.tokens)}</dd></div></dl>
-            ) : <p>{p.configured ? "No calls yet." : "Add a key to use it as a backup."}</p>}
+            ) : <p>{p.configured ? "No calls yet." : p.note || "Add a key to use it as a backup."}</p>}
           </section>
         ))}
       </div>
       <section className="glass panel">
         <h2>Recent AI calls</h2>
-        <Table empty="Calls appear here after you use AI on a file." rows={metrics.calls.map(({ id, created, ...x }: any) => ({ time: when(created), ...x }))} headings={{ ms: "Milliseconds" }} />
+        <Table empty="Calls appear here after you use AI on a file." rows={metrics.calls.map(({ id, created, provider, ...x }: any) => ({ time: when(created), AI: aiNames[provider] || provider, ...x }))} headings={{ ms: "Milliseconds" }} />
       </section>
     </>
   );

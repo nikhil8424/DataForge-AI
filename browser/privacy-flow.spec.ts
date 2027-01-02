@@ -30,14 +30,22 @@ for(const mode of ["Balanced","High Accuracy"]){
   await page.locator("[name=email]").fill(randomUUID()+"@example.invalid")
   await page.locator("[name=password]").fill(randomUUID())
   await click("Create workspace")
+  const ai=mode==="Balanced"?"Claude":"Gemini"
+  if(ai==="Gemini"){
+   await click("Settings")
+   await page.locator("[name=ai]").selectOption("web")
+   await expect(page.getByText("AI choice saved")).toBeVisible()
+  }
   await click("Import data")
   await page.locator("[name=domain]").selectOption("crm")
   await page.locator("[name=entity]").selectOption("customers")
   await page.locator("[name=mode]").selectOption(mode)
+  await expect(page.getByText("Checked by "+ai)).toBeVisible()
   await page.locator("[type=file]").setInputFiles({name:"addresses.csv",mimeType:"text/csv",buffer:Buffer.from("Name,Email,City,Phone\nMira Test,CUSTOMER@EXAMPLE.ORG,Bangalore,9876543210\n")})
   await click("Upload and profile")
   const mapped=await act("Suggest with AI")
   if(mode==="High Accuracy")expect(mapped.reviewer).toBe("same-provider review")
+  await expect(page.getByText("AI used: "+ai)).toBeVisible()
   await expect(page.locator(".line select")).toHaveCount(4)
   const checked=await act("Confirm and analyze")
   expect(checked.mode).toBe(mode)

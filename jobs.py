@@ -51,6 +51,7 @@ class JobStore:
             r = self.r = self.invoke("get", "run", self.id)
             if r["status"] != "Queued":
                 return
+            self.choice = self.invoke("profile").get("ai", "auto")
             try:
                 run_graph(self, r, r["job"])
                 if r["job"] == "script":

@@ -6,7 +6,7 @@ from pathlib import Path
 from engine import domains, run_graph, stats, mapping, parse, mapped, detect
 from jobs import JobStore
 from db import uid
-from gateway import ready, providers, Paused
+from gateway import ready, order, Paused
 
 
 def score(c):
@@ -110,10 +110,13 @@ if __name__ == "__main__":
     output = Path("accuracy.json" if split == "final" else "development.json")
     output.write_text(json.dumps(results, indent=2))
     if "--live" in sys.argv:
+        # Compares the free web AIs. It never uses your own Claude or ChatGPT plan.
+        web = order("web", "Schema")
         for label in ["gemini", "multiple"]:
-            if label == "multiple" and sum(ready(p, "Balanced") for p in providers) < 2:
+            if label == "multiple" and sum(ready(p, "Balanced") for p in web) < 2:
                 continue
             s = EvalStore(uid(), uid())
+            s.choice = "web"
             if label == "gemini":
                 if not ready("gemini", "Balanced"):
                     results[label] = "Unavailable"

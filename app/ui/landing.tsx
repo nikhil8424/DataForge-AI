@@ -29,6 +29,7 @@ const faq = [
   ["What does the AI see?", "Emails, phone numbers and customer names are masked first. Product names, categories, cities and numbers are sent so they can be checked. The masking can miss details in unusual columns, so use sample data in this demo."],
   ["What happens when the answer isn’t in the file?", "It is marked “needs review”. A missing phone number stays missing until you fill it in."],
   ["Which files can I use?", `CSV and Excel files up to ${maxMB} MB and 100 columns.`],
+  ["Can I use my own Claude or ChatGPT?", "Yes, when you run DataForge-AI on your own computer. It finds Claude Code or Codex there and uses it with your own account, so no key is needed. The website cannot do this, because a website cannot start programs on your computer."],
   ["Can I use it without AI?", "Yes. “Rules only” mode fixes prices, units, dates and known spellings without making any AI calls."],
 ];
 export function Landing() {

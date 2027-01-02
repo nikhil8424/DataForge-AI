@@ -10,7 +10,8 @@ flowchart TD
   API --> Jobs[Database-backed background jobs]
   Jobs --> Graph[LangGraph orchestration]
   Graph --> Gateway[Validated gateway and quotas]
-  Gateway --> Models[Free providers]
+  Gateway --> Models[Free web providers]
+  Gateway --> Own[Claude Code or Codex on this computer]
   Graph --> Review
   Review --> Preview{Test on copy}
   Preview --> Duck[Restricted in-memory DuckDB]
@@ -28,6 +29,12 @@ A session resolves a company before business records are queried. Users and sess
 ## Accounts
 
 Each user belongs to one company and is its owner or a member. Only the owner can manage people, plan and settings. Passwords are salted PBKDF2 hashes. Eight wrong tries lock an email for five minutes. Invite tokens are stored as hashes, work once and expire after 7 days. Removing a person ends their sessions. Migration 0003 adds roles and links each session to a user.
+
+## Your own Claude or ChatGPT
+
+local_ai.py adds two providers, claude and codex, to the same gateway. Masking, validation, caching, limits and the outage rule are the same for every provider. A call starts the installed program as a child process, sends the masked data on its standard input and reads JSON back. The program runs in an empty temporary folder without tools that open files or run commands. After 180 seconds it is stopped together with everything it started.
+
+The sign-in is checked with the program's own status command and remembered for ten minutes. No login is read or stored. A job reads the company's choice when it starts, and the run records which AI answered. The feature is off when VERCEL, OMNI_DISABLE_LIVE=1 or OMNI_LOCAL_AI=0 is set.
 
 ## Recovery and review
 

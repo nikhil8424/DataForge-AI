@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI, RateLimitError, APIConnectionError, APIStatusError
 from pydantic import BaseModel, Field, ConfigDict
+import local_ai
 
 load_dotenv()
 cfg = json.loads(Path("routing.json").read_text())
@@ -104,6 +105,8 @@ def decode(raw, agent):
 
 
 def model(p, mode):
+    if p in local_ai.PROGRAMS:
+        return local_ai.model(p, mode)
     k = (
         "GROQ_" + ("STRONG" if mode == "High Accuracy" else "FAST")
         if p == "groq"
@@ -115,6 +118,8 @@ def model(p, mode):
 def ready(p, mode):
     if os.getenv("OMNI_DISABLE_LIVE") == "1":
         return False
+    if p in local_ai.PROGRAMS:
+        return local_ai.ready(p)
     return bool(
         os.getenv(p.upper() + "_API_KEY")
         and model(p, mode) in allowed[p]
@@ -143,20 +148,39 @@ def validated(answer, agent, payload):
     return answer
 
 
-def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
-    only = only or getattr(s, "provider", "")
+def order(choice, agent):
+    """Which AI to try, first to last, for the choice made in Settings."""
+    own = list(local_ai.PROGRAMS) if local_ai.enabled() else []
+    web = [
+        p
+        for p in dict.fromkeys([cfg["routes"][agent], *providers])
+        if p not in local_ai.PROGRAMS
+    ]
+    if choice in local_ai.PROGRAMS:
+        return [choice] if choice in own else []
+    return web if choice == "web" else own + web
+
+
+def credit(s, p):
+    """Remember which AI worked on this file. The run page shows it."""
+    if hasattr(s, "r"):
+        s.r["ai"] = list(dict.fromkeys([*s.r.get("ai", []), p]))
+
+
+def ask(s, agent, payload, mode="Balanced", route=None):
+    pinned = getattr(s, "provider", "")
+    choice = getattr(s, "choice", "auto")
+    route = [pinned] if pinned else route or order(choice, agent)
     malformed = False
-    busy = False
-    busy_provider = ""
-    primary = cfg["routes"][agent]
-    for p in dict.fromkeys([primary, *providers]):
+    notes = {}
+    for p in route:
         route_mode = (
             "High Accuracy"
             if mode == "Balanced" and agent in ["Code Reviewer", "Fix Planner"]
             else mode
         )
         m = model(p, route_mode)
-        if p == exclude or (only and only != p) or not ready(p, route_mode):
+        if not ready(p, route_mode):
             continue
         prompt = json.dumps(payload, sort_keys=True)
         key = hashlib.sha256((agent + p + m + prompt).encode()).hexdigest()
@@ -165,7 +189,9 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                 cached = Answer.model_validate(a["answer"])
                 if not unsafe(cached.model_dump()):
                     try:
-                        return validated(cached, agent, payload), p
+                        validated(cached, agent, payload)
+                        credit(s, p)
+                        return cached, p
                     except ValueError:
                         continue
         keyname, instruction, cls = format_for(agent)
@@ -188,6 +214,11 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                     s.progress("Running " + agent)
                 ticket = reserve(p, minute, daily)
             if not ticket:
+                if p in local_ai.PROGRAMS:
+                    notes[p] = (
+                        local_ai.PROGRAMS[p]["name"]
+                        + " failed several times, or reached this app's daily cap. Try again later."
+                    )
                 break
             if p == "gemini" and ticket != "test" and os.getenv("OMNI_FINAL_CAP"):
                 for index in range(int(os.environ["OMNI_FINAL_CAP"])):
@@ -205,48 +236,67 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                 agent=agent,
                 tokens=0,
                 status="error",
-                fallback=p != primary,
+                fallback=p != route[0],
             )
+            if attempt == 0 and hasattr(s, "r") and hasattr(s, "progress"):
+                s.r["using"] = p
+                s.progress("Running " + agent)
             try:
-                result = client(p).chat.completions.create(
-                    model=m,
-                    **(
-                        {
-                            "response_format": {
-                                "type": "json_schema",
-                                "json_schema": {
-                                    "name": "analysis",
-                                    "schema": cls.model_json_schema(),
-                                },
+                if p in local_ai.PROGRAMS:
+                    raw, used, tokens = local_ai.ask(
+                        p, route_mode, system, prompt, cls.model_json_schema()
+                    )
+                    log.update(model=used, tokens=tokens)
+                else:
+                    result = client(p).chat.completions.create(
+                        model=m,
+                        **(
+                            {
+                                "response_format": {
+                                    "type": "json_schema",
+                                    "json_schema": {
+                                        "name": "analysis",
+                                        "schema": cls.model_json_schema(),
+                                    },
+                                }
                             }
-                        }
-                        if p == "gemini"
-                        else {}
-                    ),
-                    messages=[
-                        dict(role="system", content=system),
-                        dict(role="user", content=prompt),
-                    ],
-                    max_tokens=6000,
-                )
-                log.update(
-                    model=result.model,
-                    tokens=result.usage.total_tokens if result.usage else 0,
-                )
-                raw = (result.choices[0].message.content or "").strip()
+                            if p == "gemini"
+                            else {}
+                        ),
+                        messages=[
+                            dict(role="system", content=system),
+                            dict(role="user", content=prompt),
+                        ],
+                        max_tokens=6000,
+                    )
+                    log.update(
+                        model=result.model,
+                        tokens=result.usage.total_tokens if result.usage else 0,
+                    )
+                    raw = (result.choices[0].message.content or "").strip()
                 fence = re.fullmatch(r"`{3}(?:json)?\s*(.*?)\s*`{3}", raw, re.I | re.S)
                 answer = decode(fence[1] if fence else raw, agent)
                 validated(answer, agent, payload)
                 log["status"] = "ok"
                 s.save("cache", dict(key=key, answer=answer.model_dump()))
+                credit(s, p)
                 return answer, p
+            except local_ai.Problem as e:
+                # Both programs retry by themselves, so move on to the next AI.
+                log["status"] = {
+                    "limit": "429",
+                    "busy": "outage",
+                    "slow": "outage",
+                }.get(e.kind, "request")
+                notes[p] = str(e)
+                break
             except RateLimitError as e:
                 log["status"] = "429"
                 if (
                     "perday" in str(e).lower().replace("_", "")
                     or "daily" in str(e).lower()
                 ):
-                    raise Paused("Daily AI limit reached")
+                    raise Paused(" ".join([*notes.values(), "Daily AI limit reached"]))
                 if attempt:
                     break
                 time.sleep(2)
@@ -270,8 +320,11 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                 log["ms"] = round((time.time() - now) * 1000)
                 s.save("call", log)
             if log["status"] == "outage":
-                busy = True
-                busy_provider = p
+                notes[p] = (
+                    "Google is busy. Please resume later."
+                    if p == "gemini"
+                    else "Provider is busy. Please resume later."
+                )
                 if retries >= 3:
                     break
                 if hasattr(s, "progress"):
@@ -282,16 +335,14 @@ def ask(s, agent, payload, mode="Balanced", exclude="", only=""):
                     )
                 time.sleep(2**retries)
                 retries += 1
-    if busy:
-        raise Paused(
-            "Google is busy. Please resume later."
-            if busy_provider == "gemini"
-            else "Provider is busy. Please resume later."
-        )
+    if notes:
+        raise Paused(" ".join(notes.values()))
     if malformed:
         raise ValueError("Invalid response format")
+    if choice in route and choice in local_ai.PROGRAMS:
+        raise Paused(local_ai.describe(choice)["text"])
     raise Paused(
-        "No available free provider. Check configuration or retry after quota resets."
+        "No AI is ready. Connect one in Settings, or try again after the free limit resets."
     )
 
 
@@ -303,13 +354,18 @@ def decide(s, agent, payload, mode):
         "Fix Planner",
         "Code Generator",
     ]:
-        other = any(q != p and ready(q, mode) for q in providers) and not getattr(
-            s, "provider", ""
-        )
-        label = "cross-provider review" if other else "same-provider review"
-        if hasattr(s, "r"):
-            s.r["reviewer"] = label
-        b, _ = ask(
+        route = order(getattr(s, "choice", "auto"), agent)
+        # The second check prefers the same kind of AI: your own, or a free web one.
+        others = [
+            q
+            for q in route
+            if q != p
+            and (q in local_ai.PROGRAMS) == (p in local_ai.PROGRAMS)
+            and ready(q, mode)
+            and not getattr(s, "provider", "")
+        ]
+        label = "cross-provider review" if others else "same-provider review"
+        b, q = ask(
             s,
             agent,
             dict(
@@ -319,14 +375,22 @@ def decide(s, agent, payload, mode):
                 + ": Independently challenge the first answer, detect mistakes and return a corrected full result.",
             ),
             mode,
-            p if other else "",
+            list(dict.fromkeys([*others, p, *route])),
         )
+        if hasattr(s, "r"):
+            s.r["reviewer"] = (
+                "same-provider review" if q == p else "cross-provider review"
+            )
         return b.decisions
     return a.decisions
 
 
 if __name__ == "__main__":
     for p in providers:
+        if p in local_ai.PROGRAMS:
+            # Asks only for the sign-in. No question is sent.
+            print(p, local_ai.describe(p)["text"])
+            continue
         if not ready(p, "Fast"):
             print(p, "skipped: configure free key, tier and allowed model")
             continue

@@ -2,7 +2,7 @@
 
 **0:00–0:40 • Establish the baseline**
 
-Open http://127.0.0.1:3000. Move the lens over the messy sheet, then choose Start free. Sign up with a fresh demo company and select all modules. The overview offers a sample file with mistakes already in it. To use your own example instead: Open Import data, E-commerce, Products. Select browser/check.csv. Choose Balanced if a free provider is available. Use Rules only for the offline demonstration.
+Open http://127.0.0.1:3000. Move the lens over the messy sheet, then choose Start free. Sign up with a fresh demo company and select all modules. The overview offers a sample file with mistakes already in it. To use your own example instead: Open Import data, E-commerce, Products. Select browser/check.csv. Choose Balanced if the note below the choice names an AI, such as “Checked by Claude, with your own account”. Settings shows which AI is ready. Use Rules only for the offline demonstration.
 
 **0:40–1:20 • Inspect schema and privacy**
 

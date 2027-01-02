@@ -1,5 +1,15 @@
 {
   "providers": {
+    "claude": [
+      "this computer",
+      30,
+      600
+    ],
+    "codex": [
+      "this computer",
+      30,
+      600
+    ],
     "gemini": [
       "https://generativelanguage.googleapis.com/v1beta/openai/",
       5,

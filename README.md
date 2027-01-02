@@ -26,6 +26,7 @@ A college GenAI project on *Automated Data Cleaning and Quality Remediation*.
 - **Finds** wrong prices, units, dates, spellings, emails, phone numbers, missing values and possible duplicates
 - **Understands Indian formats** such as `INR 45k`, `1.5 lakh` and quintals
 - **AI with limits:** emails, phone numbers and customer names are masked before AI is used, and AI can only suggest
+- **Your own Claude or ChatGPT:** on your own computer it can use the Claude Code or Codex program you already have, with your own account
 - **Script Studio:** clean a whole file with SQL or Python, tested on a copy first
 - **Business modules:** E-commerce, CRM and Supply chain
 - **Teams:** invite links, owner and member roles, and an activity log
@@ -38,7 +39,7 @@ A college GenAI project on *Automated Data Cleaning and Quality Remediation*.
 | Website | Next.js, React, TypeScript, Tailwind CSS, Recharts |
 | Backend | Python, FastAPI, SQLAlchemy, Alembic |
 | Data cleaning | Pandas, RapidFuzz, DuckDB |
-| AI | LangGraph agents with Google Gemini (Groq and OpenRouter optional) |
+| AI | LangGraph agents with your own Claude or ChatGPT, or Google Gemini (Groq and OpenRouter optional) |
 | Database | PostgreSQL |
 | Hosting | Vercel and Neon |
 
@@ -54,7 +55,22 @@ docker pull python:3.13-alpine
 
 Open http://127.0.0.1:3000 and create a workspace. Next time, only `.\start.ps1` is needed. After changing the code, use `.\restart.ps1`.
 
-**To turn on AI,** add a free Gemini key to the `.env` file, set `GEMINI_FREE_TIER=1`, and restart. Without a key, "Rules only" mode still works. Never commit `.env`.
+### Turn on AI
+
+"Rules only" mode works without any of this. To use AI, pick one.
+
+**Use your own Claude or ChatGPT.** No key is needed. Install the program for your account, then sign in once from a terminal:
+
+| Your account | Program | Sign in with |
+|---|---|---|
+| Claude Pro or higher | [Claude Code](https://code.claude.com/docs/en/setup) | `claude auth login` |
+| ChatGPT Plus or higher | [Codex](https://learn.chatgpt.com/docs/codex/cli) | `codex login` |
+
+DataForge-AI finds the program by itself. **Settings** shows if it is ready and lets you choose which AI is used. Each file uses a little of your plan. The chat website or chat app alone is not enough.
+
+<img src="documentation/images/own-ai.png" alt="Your own Claude or ChatGPT in Settings" width="480">
+
+**Use a free key.** Add a free Gemini key to the `.env` file, set `GEMINI_FREE_TIER=1`, and restart. Never commit `.env`.
 
 ## Test it
 
@@ -88,7 +104,7 @@ After adding a database migration, run:
 npx vercel env run -e production -- .\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-The live site differs from the local version in three ways: uploads are limited to 4 MB instead of 10 MB, Python scripts are off because they need Docker (SQL works), and its accounts and data are separate.
+The live site differs from the local version in four ways: uploads are limited to 4 MB instead of 10 MB, Python scripts are off because they need Docker (SQL works), your own Claude or ChatGPT cannot be used because a website cannot start programs on your computer, and its accounts and data are separate.
 
 ## Project layout
 
@@ -98,6 +114,7 @@ The live site differs from the local version in three ways: uploads are limited 
 | `main.py`, `account.py` | Backend API |
 | `clean.py`, `rules.py` | Finding and fixing mistakes |
 | `engine.py`, `gateway.py`, `jobs.py` | AI agents, providers and background work |
+| `local_ai.py` | Uses your own Claude or ChatGPT on this computer |
 | `sandbox.py` | Safe script runs |
 | `domains/` | Settings for each business area |
 | `migrations/` | Database changes |

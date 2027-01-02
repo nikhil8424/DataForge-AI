@@ -187,7 +187,7 @@ export default function Workspace({ user, setUser, api, logout }: any) {
               <Runs runs={scripts} open={open} empty="No file is ready for a script. Import one and match its columns first." />
             </section>
           )}
-          {page === "import" && loaded && <Upload catalog={catalog} first={user.modules[0]} send={send} />}
+          {page === "import" && loaded && <Upload catalog={catalog} first={user.modules[0]} send={send} api={api} />}
           {page === "run" && (run ? <Run key={run.id} run={run} setRun={setRun} act={act} go={go} /> : !error && <section className="glass panel skeleton" role="status">Opening your file…</section>)}
           {user.modules.includes(page) && catalog[page] && <Records key={page} domain={page} schema={catalog[page]} api={api} task={task} go={go} />}
           {page === "monitor" && metrics && <Monitor metrics={metrics} />}

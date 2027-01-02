@@ -108,6 +108,45 @@ def settings(d: dict, s=S):
     return s.me()
 
 
+def ai_state(s, fresh=False):
+    import gateway, local_ai
+
+    choice = s.profile().get("ai", "auto")
+    here = local_ai.enabled()
+    return dict(
+        here=here,
+        choice=choice,
+        programs=[local_ai.describe(p, fresh) for p in local_ai.PROGRAMS] if here else [],
+        next=next(
+            (p for p in gateway.order(choice, "Schema") if gateway.ready(p, "Balanced")),
+            "",
+        ),
+    )
+
+
+@router.get("/api/ai")
+def ai(fresh: bool = False, s=S):
+    return ai_state(s, fresh)
+
+
+@router.post("/api/ai")
+def choose_ai(d: dict, s=S):
+    import local_ai
+
+    s.owner()
+    m = core()
+    m.require(
+        local_ai.enabled(),
+        "Claude and ChatGPT can only be used when DataForge-AI runs on your own computer.",
+    )
+    m.require(
+        d.get("choice") in ["auto", "web", *local_ai.PROGRAMS], "Choose one of the listed options."
+    )
+    s.save("profile", dict(s.profile(True), ai=d["choice"]), s.company)
+    s.save("activity", dict(action="Changed which AI is used"))
+    return ai_state(s)
+
+
 @router.post("/api/password")
 def change_password(d: dict, s=S):
     m = core()

@@ -399,7 +399,14 @@ from jobs import JobStore, expire, recover
 def queue(s, r, id, job, tasks):
     if r["status"] not in ["Paused", "Queued"]:
         r["completed"] = []
-    r.update(status="Queued", job=job, error="", progress="Preparing analysis", beat=time.time())
+    r.update(
+        status="Queued",
+        job=job,
+        error="",
+        progress="Preparing analysis",
+        using="",
+        beat=time.time(),
+    )
     tasks.add_task(JobStore(s.company, id).work)
 
 
@@ -704,17 +711,21 @@ def merge(d: dict, s=S):
 
 @app.get("/api/metrics")
 def metrics(s=S):
-    import gateway
+    import gateway, local_ai
 
     calls = s.all("call")
     providers = []
     for name in gateway.providers:
+        own = name in local_ai.PROGRAMS
+        if own and not local_ai.enabled():
+            continue
         group = [x for x in calls if x["provider"] == name]
         n = len(group)
         providers.append(
             dict(
                 provider=name,
                 configured=gateway.ready(name, "Balanced"),
+                note=local_ai.describe(name)["text"] if own else "",
                 calls=n,
                 success=f"{100 * sum(x['status'] == 'ok' for x in group) / n:.1f}%"
                 if n

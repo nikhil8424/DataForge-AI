@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Download, FileText, Printer, Undo2 } from "lucide-react";
 import { Button } from "./button";
 import { confirmAction } from "./dialog";
-import { count, label, online, title, when } from "./format";
+import { aiNames, count, label, online, title, when } from "./format";
 import { Review } from "./review";
 import { Quality } from "./runs";
 import { Table } from "./table";
@@ -57,13 +57,14 @@ export function Run({ run, setRun, act, api, go }: any) {
   const mapping = Object.entries(run.mapping) as [string, any][];
   const twice = (v: string) => !!v && mapping.filter(([, m]) => m.value === v).length > 1;
   const approved = (run.issues || []).filter((x: any) => x.decision === "Approved").length;
+  const ai = (run.ai || []).map((p: string) => aiNames[p] || p).join(" and ");
   return (
     <>
       <section className="glass panel run-top">
         <div className="panel-head">
           <div>
             <h2>{run.name}</h2>
-            <p>{label(run.domain)}, {title(run.entity)} · {count(run.count)} rows · {run.mode}{run.reviewer ? " · checked twice by the same AI provider" : ""}</p>
+            <p>{label(run.domain)}, {title(run.entity)} · {count(run.count)} rows · {run.mode}{ai && " · AI used: " + ai}{run.reviewer ? (run.reviewer.startsWith("cross") ? " · second check by another AI" : " · checked twice by the same AI") : ""}</p>
           </div>
           {run.confirmed && <Quality before={run.status === "Applied" ? run.before : run.score} after={run.status === "Applied" ? run.score : undefined} />}
         </div>
@@ -97,11 +98,11 @@ export function Run({ run, setRun, act, api, go }: any) {
       {["Queued", "Paused"].includes(run.status) && (
         <section className="glass panel working" aria-live="polite">
           {run.status === "Queued" ? (
-            <><div className="orb" aria-hidden="true" /><h2>{run.progress || "Working on your file"}</h2><p>You can leave this page. The work continues in the background.</p></>
+            <><div className="orb" aria-hidden="true" /><h2>{run.progress || "Working on your file"}</h2><p>{run.using ? aiNames[run.using] + " is working on this step. " : ""}You can leave this page. The work continues in the background.</p></>
           ) : (
             <>
               <h2>AI is paused</h2>
-              <p>The free AI limit was reached or the service is busy. Try again, or carry on with the results from the built-in rules.</p>
+              <p>The reason is shown above. Try again, or carry on with the results from the built-in rules.</p>
               <div className="row"><Button onClick={() => act("resume")}>Resume</Button><Button variant="outline" onClick={() => act("local")}>Continue with local results</Button></div>
             </>
           )}

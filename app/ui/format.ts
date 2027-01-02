@@ -7,6 +7,7 @@ export const label = (x: string) =>
 export const count = (n: number) => Number(n || 0).toLocaleString("en-IN");
 export const when = (seconds: number) =>
   new Date(seconds * 1000).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+export const aiNames: Record<string, string> = { claude: "Claude", codex: "ChatGPT", gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter" };
 export const statusText: Record<string, string> = {
   Mapping: "Match columns",
   Queued: "Working",

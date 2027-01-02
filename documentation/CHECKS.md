@@ -51,3 +51,13 @@ Do not regenerate the holdout or reuse it for tuning. The frozen generator refus
 - 6 browser checks passed on a temporary database: full flow on desktop and phone, duplicates, rollback, SQL and Python scripts, PDF report, Balanced and High Accuracy with simulated AI.
 - PostgreSQL smoke test passed after migration 0003. One live Gemini column-matching call succeeded.
 - The column matcher now gives each meaning to one column only and knows more headings, such as Rate and Item Code. The frozen 360-row evaluation above was not rerun after this change.
+
+## Your own Claude or ChatGPT, 2 January 2027
+
+- 100 backend tests passed, 30 of them new. They use stand-in programs, and conftest.py stops any test from starting the real ones.
+- 6 browser checks passed on a temporary database: full flow on desktop and phone, duplicates, rollback, and Balanced and High Accuracy with simulated AI. The Python script step was left out because Docker was off.
+- The installed Claude Code 2.1.358 and Codex 0.180.0 were run through the app with a stand-in AI service on the same computer, so no plan was used. Three runs went from upload to review: Fast with Claude, Balanced with ChatGPT, and High Accuracy with Claude checked by ChatGPT.
+- With the same stand-in service, a signed-out account, a used-up limit, a busy service, no internet and an outdated program each gave a clear message.
+- The real sign-in check found both programs ready. It asks no AI question.
+- accuracy.py --live was checked with simulated answers. It used the free web AIs only.
+- Not tested yet: a real question to Claude or ChatGPT, and this change on PostgreSQL. The frozen 360-row evaluation was not rerun, because the built-in rules did not change.

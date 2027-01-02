@@ -1,20 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CloudUpload, FileSpreadsheet } from "lucide-react";
 import { Button } from "./button";
-import { label, maxMB, title } from "./format";
+import { aiNames, label, maxMB, title } from "./format";
 const modes = [
   ["Rules only", "No AI. Fixes prices, units, dates and known spellings.", 0],
   ["Fast", "AI helps match columns and spot unclear values.", 8],
   ["Balanced", "Best for most files.", 8],
   ["High Accuracy", "A second AI check on every suggestion. Slowest.", 12],
 ] as const;
-export function Upload({ catalog, send, first }: any) {
+export function Upload({ catalog, send, first, api }: any) {
   const [domain, setDomain] = useState(first),
     [entity, setEntity] = useState(""),
     [mode, setMode] = useState("Rules only"),
     [file, setFile] = useState(""),
     [over, setOver] = useState(false),
-    [big, setBig] = useState(false);
+    [big, setBig] = useState(false),
+    [ai, setAI] = useState<any>();
+  useEffect(() => { api("ai").then(setAI).catch(() => {}); }, []);
   const pick = (f?: File) => { setFile(f?.name || ""); setBig(!!f && f.size > maxMB * 1e6); };
   const entities = Object.keys(catalog[domain] || {});
   const about = modes.find((m) => m[0] === mode)!;
@@ -61,8 +63,12 @@ export function Upload({ catalog, send, first }: any) {
           <select name="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
             {modes.map(([x]) => <option key={x}>{x}</option>)}
           </select>
-          <small>{about[1]} {about[2] ? `Uses about ${about[2]} AI calls.` : ""}</small>
+          <small>
+            {about[1]} {about[2] ? `Uses about ${about[2]} AI calls.` : ""}{" "}
+            {about[2] && ai?.next ? `Checked by ${aiNames[ai.next]}${["claude", "codex"].includes(ai.next) ? ", with your own account" : ""}.` : ""}
+          </small>
         </label>
+        {about[2] > 0 && ai && !ai.next && <p className="note">No AI is ready. Choose “Rules only”, or connect one in <a href="#/settings">Settings</a>.</p>}
         <div className="row spread">
           <a download={(entity || entities[0]) + ".csv"} href={"/api/sample/" + domain + "/" + (entity || entities[0])}>Download an example layout</a>
           <Button disabled={!file || big}>Upload and profile</Button>
